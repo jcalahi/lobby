@@ -1,10 +1,11 @@
 {
+  "tabWidth": 2,
+  "useTabs": false,
   "overrides": [
     {
       "files": ["*.ts", "*.tsx"],
       "options": {
-        "singleQuote": true,
-        "jsxSingleQuote": true
+        "singleQuote": true
       }
     }
   ]

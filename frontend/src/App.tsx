@@ -1,5 +1,7 @@
+import { CreateSession } from './pages/admin/CreateSession';
+
 const App = () => {
-  return <div>My Pickle ball Lobby</div>;
+  return <CreateSession />;
 };
 
 export { App };

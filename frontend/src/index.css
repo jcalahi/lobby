@@ -1,0 +1,32 @@
+@import 'tailwindcss';
+
+/* Design tokens from the Lobby UI canvas.
+   Each --color-* becomes utilities like bg-ink, text-muted, border-line. */
+@theme {
+  /* Light UI (admin + player phones) */
+  --color-ink: #10231c;
+  --color-muted: #4a5a53;
+  --color-background: #f4f6f1;
+  --color-surface: #ffffff;
+  --color-line: #dde3dc;
+  --color-field: #c9d2ca;
+  --color-court: #1e6b52;
+  --color-ball: #d9f24a;
+  --color-highlight: #f3f9dc;
+
+  /* Dark UI (venue screens) */
+  --color-tv: #0b1a14;
+  --color-tv-card: #14271e;
+  --color-tv-line: #23392e;
+  --color-tv-muted: #a9b8b0;
+
+  /* Type */
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-background font-sans text-ink antialiased;
+  }
+}
