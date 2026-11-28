@@ -1,4 +1,5 @@
 import { useId, useState, type ChangeEvent, type SubmitEvent } from 'react';
+import { useNavigate } from 'react-router';
 
 const MIN_COURTS = 1;
 const MAX_COURTS = 12;
@@ -18,6 +19,8 @@ const CreateSession = () => {
   const sessionNameId = useId();
   const courtsLabelId = useId();
   const playerNameId = useId();
+
+  const navigate = useNavigate();
 
   const handleSessionNameChange = (e: ChangeEvent<HTMLInputElement>) => {
     setSessionName(e.target.value);
@@ -86,7 +89,8 @@ const CreateSession = () => {
   };
 
   const handleCreateSession = () => {
-    // TODO: send sessionName, courts and players to the API
+    // TODO: validate, then send sessionName, courts and players to the API
+    navigate('/admin/session');
   };
 
   const gamesReady = Math.min(
