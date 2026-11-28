@@ -66,7 +66,7 @@ const CreateSession = () => {
           type="button"
           aria-label={`Remove ${player.name}`}
           onClick={createRemovePlayerHandler(player.id)}
-          className="flex size-7 shrink-0 items-center justify-center rounded-full text-muted"
+          className="flex size-7 shrink-0 items-center justify-center rounded-full text-muted cursor-pointer"
         >
           <svg
             width="14"
@@ -114,7 +114,7 @@ const CreateSession = () => {
               Session name
             </label>
             <input
-              className="h-12 rounded-xl border border-field bg-surface px-3.5 text-base font-medium text-ink placeholder:text-muted focus:border-ink focus:outline-none"
+              className="h-12 rounded-xl border border-field bg-surface px-3.5 text-base font-medium text-ink placeholder:text-muted/60 focus:border-ink focus:outline-none"
               type="text"
               value={sessionName}
               placeholder="Give this session a name"
@@ -136,7 +136,7 @@ const CreateSession = () => {
                 aria-label="Remove a court"
                 disabled={courts <= MIN_COURTS}
                 onClick={handleRemoveCourt}
-                className="size-11 rounded-lg text-2xl text-ink disabled:text-field"
+                className="size-11 rounded-lg text-2xl text-ink disabled:text-field enabled:cursor-pointer"
               >
                 −
               </button>
@@ -151,7 +151,7 @@ const CreateSession = () => {
                 aria-label="Add a court"
                 disabled={courts >= MAX_COURTS}
                 onClick={handleAddCourt}
-                className="size-11 rounded-lg text-2xl text-ink disabled:text-field"
+                className="size-11 rounded-lg text-2xl text-ink disabled:text-field enabled:cursor-pointer"
               >
                 +
               </button>
@@ -171,7 +171,7 @@ const CreateSession = () => {
           </div>
           <form onSubmit={handleAddPlayer} className="flex gap-2">
             <input
-              className="h-12 min-w-0 flex-1 rounded-xl border border-field bg-surface px-3.5 text-base text-ink placeholder:text-muted focus:border-ink focus:outline-none"
+              className="h-12 min-w-0 flex-1 rounded-xl border border-field bg-surface px-3.5 text-base text-ink placeholder:text-muted/60 focus:border-ink focus:outline-none"
               type="text"
               value={playerName}
               placeholder="Add a player name"
@@ -182,7 +182,7 @@ const CreateSession = () => {
               type="submit"
               aria-label="Add player"
               disabled={!playerName.trim()}
-              className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-ink text-surface disabled:opacity-40"
+              className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-ink text-surface disabled:opacity-40 enabled:cursor-pointer"
             >
               <svg
                 width="20"
@@ -215,7 +215,7 @@ const CreateSession = () => {
           <button
             type="button"
             onClick={handleCreateSession}
-            className="h-14 w-full rounded-2xl bg-ball font-display text-lg font-bold text-ink"
+            className="h-14 w-full rounded-2xl bg-ball font-display text-lg font-bold text-ink cursor-pointer"
           >
             Create session
           </button>
