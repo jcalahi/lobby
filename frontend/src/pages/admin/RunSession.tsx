@@ -1,4 +1,5 @@
 import { CourtCard, type Team } from '../../components/CourtCard';
+import { QueueList, type QueuedPlayer } from '../../components/QueueList';
 
 type Court = {
   courtNumber: number;
@@ -26,16 +27,30 @@ const SAMPLE_COURTS: Court[] = [
   },
 ];
 
+const SAMPLE_QUEUE: QueuedPlayer[] = [
+  { id: 'p1', name: 'Jess L.', gamesPlayed: 2, queuedAt: minutesAgo(9) },
+  { id: 'p2', name: 'Kate W.', gamesPlayed: 2, queuedAt: minutesAgo(9) },
+  { id: 'p3', name: 'Raj N.', gamesPlayed: 3, queuedAt: minutesAgo(6) },
+  { id: 'p4', name: 'Tom B.', gamesPlayed: 3, queuedAt: minutesAgo(6) },
+  { id: 'p5', name: 'Sofia D.', gamesPlayed: 3, queuedAt: minutesAgo(2) },
+  { id: 'p6', name: 'Eli F.', gamesPlayed: 3, queuedAt: minutesAgo(2) },
+  { id: 'p7', name: 'Grace C.', gamesPlayed: 4, queuedAt: minutesAgo(1) },
+  { id: 'p8', name: 'Noah V.', gamesPlayed: 4, queuedAt: minutesAgo(0) },
+];
+
 const RunSession = () => {
   const courts = SAMPLE_COURTS;
+  const queue = SAMPLE_QUEUE;
+  const playersOnCourt = courts.length * 4;
 
-  const handleEndGame = (courtNumber: number) => {
-    // TODO: open the End game sheet for this court
-    console.log('End game on court', courtNumber);
+  const handleOpenPlayerOptions = (playerId: string) => {
+    // TODO: open the player options menu (sit out, move to front, edit, left)
+    console.log('Options for player', playerId);
   };
 
   const createEndGameHandler = (courtNumber: number) => () => {
-    handleEndGame(courtNumber);
+    // TODO: open the End game sheet for this court
+    console.log('End game on court', courtNumber);
   };
 
   const renderCourt = (court: Court) => {
@@ -59,20 +74,42 @@ const RunSession = () => {
           Saturday Open Play
         </h1>
         <p className="text-sm text-muted">
-          {courts.length} courts · 8 players on court
+          {courts.length} courts · {playersOnCourt} playing · {queue.length}{' '}
+          waiting
         </p>
       </header>
-      <section aria-labelledby="courts-heading" className="flex flex-col gap-3">
-        <h2
-          id="courts-heading"
-          className="text-xs font-bold tracking-wider text-muted uppercase"
+      {/* Phone/tablet: courts then queue. Desktop: courts (2/3) beside queue (1/3). */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <section
+          aria-labelledby="courts-heading"
+          className="flex flex-col gap-3 lg:col-span-2"
         >
-          Courts
-        </h2>
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          {courts.map(renderCourt)}
-        </div>
-      </section>
+          <h2
+            id="courts-heading"
+            className="text-xs font-bold tracking-wider text-muted uppercase"
+          >
+            Courts
+          </h2>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {courts.map(renderCourt)}
+          </div>
+        </section>
+        <section
+          aria-labelledby="queue-heading"
+          className="flex flex-col gap-3"
+        >
+          <div className="flex items-baseline justify-between">
+            <h2
+              id="queue-heading"
+              className="text-xs font-bold tracking-wider text-muted uppercase"
+            >
+              Queue · {queue.length}
+            </h2>
+            <span className="text-sm text-muted">Fair rotation</span>
+          </div>
+          <QueueList players={queue} onOpenOptions={handleOpenPlayerOptions} />
+        </section>
+      </div>
     </main>
   );
 };
