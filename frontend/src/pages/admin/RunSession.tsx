@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { CourtCard, type Team } from '../../components/CourtCard';
+import { EndGameSheet, type Winner } from '../../components/EndGameSheet';
 import { QueueList, type QueuedPlayer } from '../../components/QueueList';
 
 type Court = {
@@ -43,14 +45,32 @@ const RunSession = () => {
   const queue = SAMPLE_QUEUE;
   const playersOnCourt = courts.length * 4;
 
+  // The court whose End game sheet is open, or null when it's closed.
+  const [endingCourt, setEndingCourt] = useState<Court | null>(null);
+
   const handleOpenPlayerOptions = (playerId: string) => {
     // TODO: open the player options menu (sit out, move to front, edit, left)
     console.log('Options for player', playerId);
   };
 
-  const createEndGameHandler = (courtNumber: number) => () => {
-    // TODO: open the End game sheet for this court
-    console.log('End game on court', courtNumber);
+  const createEndGameHandler = (court: Court) => () => {
+    setEndingCourt(court);
+  };
+
+  const handleCloseSheet = () => {
+    setEndingCourt(null);
+  };
+
+  const handleSaveResult = (winner: Winner) => {
+    // TODO: send the result to the API
+    console.log('Court', endingCourt?.courtNumber, 'won by team', winner);
+    setEndingCourt(null);
+  };
+
+  const handleEndWithoutResult = () => {
+    // TODO: tell the API the game ended with no result
+    console.log('Court', endingCourt?.courtNumber, 'ended without a result');
+    setEndingCourt(null);
   };
 
   const renderCourt = (court: Court) => {
@@ -61,7 +81,7 @@ const RunSession = () => {
         teamA={court.teamA}
         teamB={court.teamB}
         startedAt={court.startedAt}
-        onEndGame={createEndGameHandler(court.courtNumber)}
+        onEndGame={createEndGameHandler(court)}
       />
     );
   };
@@ -110,6 +130,16 @@ const RunSession = () => {
           <QueueList players={queue} onOpenOptions={handleOpenPlayerOptions} />
         </section>
       </div>
+      {endingCourt && (
+        <EndGameSheet
+          courtNumber={endingCourt.courtNumber}
+          teamA={endingCourt.teamA}
+          teamB={endingCourt.teamB}
+          onSave={handleSaveResult}
+          onEndWithoutResult={handleEndWithoutResult}
+          onClose={handleCloseSheet}
+        />
+      )}
     </main>
   );
 };
