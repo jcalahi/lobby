@@ -47,6 +47,15 @@ const CourtCard = ({
 }: CourtCardProps) => {
   const elapsed = useElapsed(startedAt);
 
+  // A team is always the same two names, so the position is a safe key.
+  const renderName = (name: string, index: number) => {
+    return (
+      <li key={index} className="truncate" title={name}>
+        {name}
+      </li>
+    );
+  };
+
   return (
     <article className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
       <header className="flex items-center justify-between gap-3">
@@ -58,22 +67,14 @@ const CourtCard = ({
       </header>
       <div className="flex items-center gap-2 font-semibold">
         <ul aria-label="Team A" className="flex min-w-0 flex-1 flex-col">
-          {teamA.map((name, i) => (
-            <li key={`${i}-${name}`} className="truncate" title={name}>
-              {name}
-            </li>
-          ))}
+          {teamA.map(renderName)}
         </ul>
         <span className="shrink-0 text-xs font-bold text-muted">VS</span>
         <ul
           aria-label="Team B"
           className="flex min-w-0 flex-1 flex-col text-right"
         >
-          {teamB.map((name, i) => (
-            <li key={`${i}-${name}`} className="truncate" title={name}>
-              {name}
-            </li>
-          ))}
+          {teamB.map(renderName)}
         </ul>
       </div>
       <button

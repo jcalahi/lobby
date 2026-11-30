@@ -10,6 +10,20 @@ type Player = {
   name: string;
 };
 
+/** e.g. "1 of 2 courts can start · 4 playing, 2 waiting" */
+const describeFirstRound = (courts: number, playerCount: number) => {
+  if (playerCount < PLAYERS_PER_GAME) {
+    return `Add at least ${PLAYERS_PER_GAME} players to start a game.`;
+  }
+
+  const games = Math.min(courts, Math.floor(playerCount / PLAYERS_PER_GAME));
+  const playing = games * PLAYERS_PER_GAME;
+  const waiting = playerCount - playing;
+  const courtLabel = courts === 1 ? 'court' : 'courts';
+
+  return `${games} of ${courts} ${courtLabel} can start · ${playing} playing, ${waiting} waiting`;
+};
+
 const CreateSession = () => {
   const [sessionName, setSessionName] = useState('');
   const [courts, setCourts] = useState(1);
@@ -48,12 +62,8 @@ const CreateSession = () => {
     setPlayerName('');
   };
 
-  const handleRemovePlayer = (id: string) => {
-    setPlayers((current) => current.filter((player) => player.id !== id));
-  };
-
   const createRemovePlayerHandler = (id: string) => () => {
-    handleRemovePlayer(id);
+    setPlayers((current) => current.filter((player) => player.id !== id));
   };
 
   const renderPlayer = (player: Player) => {
@@ -92,14 +102,6 @@ const CreateSession = () => {
     // TODO: validate, then send sessionName, courts and players to the API
     navigate('/admin/session');
   };
-
-  const gamesReady = Math.min(
-    courts,
-    Math.floor(players.length / PLAYERS_PER_GAME),
-  );
-
-  const playersOnCourt = gamesReady * PLAYERS_PER_GAME;
-  const playersWaiting = players.length - playersOnCourt;
 
   return (
     <main className="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 py-6 md:py-12 lg:max-w-5xl">
@@ -208,13 +210,10 @@ const CreateSession = () => {
             </ul>
           )}
         </section>
-
         {/* Summary + button: last on phone/tablet, under the settings card on desktop */}
         <div className="flex flex-col gap-3 lg:col-span-2 lg:col-start-1 lg:row-start-2 lg:self-start">
           <p aria-live="polite" className="text-sm text-muted">
-            {players.length < PLAYERS_PER_GAME
-              ? `Add at least ${PLAYERS_PER_GAME} players to start a game.`
-              : `${gamesReady} of ${courts} ${courts === 1 ? 'court' : 'courts'} can start · ${playersOnCourt} playing, ${playersWaiting} waiting`}
+            {describeFirstRound(courts, players.length)}
           </p>
           <button
             type="button"
