@@ -2,13 +2,22 @@ import { useEffect, useState } from 'react';
 
 type Team = [string, string];
 
+type Court = {
+  courtNumber: number;
+  teamA: Team;
+  teamB: Team;
+  /** When the game started, e.g. an ISO string from the API. */
+  startedAt: string | Date;
+};
+
 type CourtCardProps = {
   courtNumber: number;
   teamA: Team;
   teamB: Team;
   /** When the game started, e.g. an ISO string from the API. */
   startedAt: string | Date;
-  onEndGame: () => void;
+  /** Leave out for a read-only card (player and venue screens). */
+  onEndGame?: () => void;
 };
 
 /** Formats a duration in ms as mm:ss, or h:mm:ss once it passes an hour. */
@@ -77,16 +86,18 @@ const CourtCard = ({
           {teamB.map(renderName)}
         </ul>
       </div>
-      <button
-        type="button"
-        onClick={onEndGame}
-        className="h-11 rounded-xl border border-ink bg-surface text-sm font-semibold text-ink"
-      >
-        End game
-      </button>
+      {onEndGame && (
+        <button
+          type="button"
+          onClick={onEndGame}
+          className="h-11 rounded-xl border border-ink bg-surface text-sm font-semibold text-ink"
+        >
+          End game
+        </button>
+      )}
     </article>
   );
 };
 
 export { CourtCard };
-export type { Team };
+export type { Court, Team };

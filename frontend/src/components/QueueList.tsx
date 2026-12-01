@@ -12,7 +12,8 @@ type QueuedPlayer = {
 
 type QueueListProps = {
   players: QueuedPlayer[];
-  onOpenOptions: (player: QueuedPlayer) => void;
+  /** Leave out for a read-only list (player and venue screens). */
+  onOpenOptions?: (player: QueuedPlayer) => void;
 };
 
 /** A place in line: one player, or a locked pair. */
@@ -26,7 +27,8 @@ const formatWait = (ms: number) => {
   return minutes < 1 ? 'just now' : `${minutes} min`;
 };
 
-const formatGames = (count: number) => (count === 1 ? '1 game' : `${count} games`);
+const formatGames = (count: number) =>
+  count === 1 ? '1 game' : `${count} games`;
 
 /** Puts locked partners together so each pair takes one spot in line. */
 const groupIntoSpots = (players: QueuedPlayer[]) => {
@@ -78,14 +80,40 @@ const QueueList = ({ players, onOpenOptions }: QueueListProps) => {
   const isNextGame = markNextGame(spots);
 
   const createOptionsHandler = (player: QueuedPlayer) => () => {
-    onOpenOptions(player);
+    onOpenOptions?.(player);
+  };
+
+  const renderOptionsButton = (player: QueuedPlayer) => {
+    return (
+      <button
+        type="button"
+        aria-label={`Options for ${player.name}`}
+        onClick={createOptionsHandler(player)}
+        className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-muted"
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="5" r="1" />
+          <circle cx="12" cy="12" r="1" />
+          <circle cx="12" cy="19" r="1" />
+        </svg>
+      </button>
+    );
   };
 
   const renderPlayer = (player: QueuedPlayer) => {
     const waited = now - new Date(player.queuedAt).getTime();
 
     return (
-      <div key={player.id} className="flex items-center gap-3">
+      <div key={player.id} className="flex min-h-11 items-center gap-3">
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="truncate font-semibold" title={player.name}>
             {player.name}
@@ -94,27 +122,7 @@ const QueueList = ({ players, onOpenOptions }: QueueListProps) => {
             {formatGames(player.gamesPlayed)} · waiting {formatWait(waited)}
           </span>
         </div>
-        <button
-          type="button"
-          aria-label={`Options for ${player.name}`}
-          onClick={createOptionsHandler(player)}
-          className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-muted"
-        >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="5" r="1" />
-            <circle cx="12" cy="12" r="1" />
-            <circle cx="12" cy="19" r="1" />
-          </svg>
-        </button>
+        {onOpenOptions && renderOptionsButton(player)}
       </div>
     );
   };
@@ -125,9 +133,9 @@ const QueueList = ({ players, onOpenOptions }: QueueListProps) => {
     return (
       <li
         key={spot[0].id}
-        className={`flex gap-3 border-t border-line py-1.5 pr-1 pl-4 first:border-t-0 ${
-          isNextGame[index] ? 'bg-highlight' : 'bg-surface'
-        }`}
+        className={`flex gap-3 border-t border-line py-1.5 pl-4 first:border-t-0 ${
+          onOpenOptions ? 'pr-1' : 'pr-4'
+        } ${isNextGame[index] ? 'bg-highlight' : 'bg-surface'}`}
       >
         <div className="flex w-6 shrink-0 flex-col">
           <span className="flex h-11 items-center font-display font-bold text-muted tabular-nums">
@@ -153,7 +161,9 @@ const QueueList = ({ players, onOpenOptions }: QueueListProps) => {
             </span>
           )}
         </div>
-        <div className="flex min-w-0 flex-1 flex-col">{spot.map(renderPlayer)}</div>
+        <div className="flex min-w-0 flex-1 flex-col">
+          {spot.map(renderPlayer)}
+        </div>
       </li>
     );
   };

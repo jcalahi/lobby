@@ -1,46 +1,9 @@
 import { useState } from 'react';
-import { CourtCard, type Team } from '../../components/CourtCard';
+import { CourtCard, type Court } from '../../components/CourtCard';
 import { EndGameSheet, type Winner } from '../../components/EndGameSheet';
 import { PlayerOptionsSheet } from '../../components/PlayerOptionsSheet';
 import { QueueList, type QueuedPlayer } from '../../components/QueueList';
-
-type Court = {
-  courtNumber: number;
-  teamA: Team;
-  teamB: Team;
-  startedAt: Date;
-};
-
-// TODO: replace with data from the API / SSE stream
-const minutesAgo = (minutes: number) =>
-  new Date(Date.now() - minutes * 60 * 1000);
-
-const SAMPLE_COURTS: Court[] = [
-  {
-    courtNumber: 1,
-    teamA: ['Maya R.', 'Ben T.'],
-    teamB: ['Priya S.', 'Dan K.'],
-    startedAt: minutesAgo(12),
-  },
-  {
-    courtNumber: 2,
-    teamA: ['Leo M.', 'Ana G.'],
-    teamB: ['Chris P.', 'Omar H.'],
-    startedAt: minutesAgo(4),
-  },
-];
-
-// Sofia and Eli are a locked pair: they share spot 4, so Tom fills the next game.
-const SAMPLE_QUEUE: QueuedPlayer[] = [
-  { id: 'p1', name: 'Jess L.', gamesPlayed: 2, queuedAt: minutesAgo(9) },
-  { id: 'p2', name: 'Kate W.', gamesPlayed: 2, queuedAt: minutesAgo(9) },
-  { id: 'p3', name: 'Raj N.', gamesPlayed: 3, queuedAt: minutesAgo(6) },
-  { id: 'p4', name: 'Sofia D.', gamesPlayed: 3, queuedAt: minutesAgo(6), partnerId: 'p5' },
-  { id: 'p5', name: 'Eli F.', gamesPlayed: 3, queuedAt: minutesAgo(6), partnerId: 'p4' },
-  { id: 'p6', name: 'Tom B.', gamesPlayed: 3, queuedAt: minutesAgo(2) },
-  { id: 'p7', name: 'Grace C.', gamesPlayed: 4, queuedAt: minutesAgo(1) },
-  { id: 'p8', name: 'Noah V.', gamesPlayed: 4, queuedAt: minutesAgo(0) },
-];
+import { SAMPLE_COURTS, SAMPLE_QUEUE } from '../../sampleData';
 
 const RunSession = () => {
   const courts = SAMPLE_COURTS;
@@ -53,7 +16,9 @@ const RunSession = () => {
   // The queued player whose options sheet is open, or null when it's closed.
   const [optionsPlayer, setOptionsPlayer] = useState<QueuedPlayer | null>(null);
 
-  const optionsPartner = queue.find((player) => player.id === optionsPlayer?.partnerId);
+  const optionsPartner = queue.find(
+    (player) => player.id === optionsPlayer?.partnerId,
+  );
   const partnerChoices = queue.filter(
     (player) => player.id !== optionsPlayer?.id && !player.partnerId,
   );
