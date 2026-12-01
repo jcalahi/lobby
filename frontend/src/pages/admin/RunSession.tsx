@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CourtCard, type Team } from '../../components/CourtCard';
 import { EndGameSheet, type Winner } from '../../components/EndGameSheet';
+import { PlayerOptionsSheet } from '../../components/PlayerOptionsSheet';
 import { QueueList, type QueuedPlayer } from '../../components/QueueList';
 
 type Court = {
@@ -29,13 +30,14 @@ const SAMPLE_COURTS: Court[] = [
   },
 ];
 
+// Sofia and Eli are a locked pair: they share spot 4, so Tom fills the next game.
 const SAMPLE_QUEUE: QueuedPlayer[] = [
   { id: 'p1', name: 'Jess L.', gamesPlayed: 2, queuedAt: minutesAgo(9) },
   { id: 'p2', name: 'Kate W.', gamesPlayed: 2, queuedAt: minutesAgo(9) },
   { id: 'p3', name: 'Raj N.', gamesPlayed: 3, queuedAt: minutesAgo(6) },
-  { id: 'p4', name: 'Tom B.', gamesPlayed: 3, queuedAt: minutesAgo(6) },
-  { id: 'p5', name: 'Sofia D.', gamesPlayed: 3, queuedAt: minutesAgo(2) },
-  { id: 'p6', name: 'Eli F.', gamesPlayed: 3, queuedAt: minutesAgo(2) },
+  { id: 'p4', name: 'Sofia D.', gamesPlayed: 3, queuedAt: minutesAgo(6), partnerId: 'p5' },
+  { id: 'p5', name: 'Eli F.', gamesPlayed: 3, queuedAt: minutesAgo(6), partnerId: 'p4' },
+  { id: 'p6', name: 'Tom B.', gamesPlayed: 3, queuedAt: minutesAgo(2) },
   { id: 'p7', name: 'Grace C.', gamesPlayed: 4, queuedAt: minutesAgo(1) },
   { id: 'p8', name: 'Noah V.', gamesPlayed: 4, queuedAt: minutesAgo(0) },
 ];
@@ -48,9 +50,50 @@ const RunSession = () => {
   // The court whose End game sheet is open, or null when it's closed.
   const [endingCourt, setEndingCourt] = useState<Court | null>(null);
 
-  const handleOpenPlayerOptions = (playerId: string) => {
-    // TODO: open the player options menu (sit out, move to front, edit, left)
-    console.log('Options for player', playerId);
+  // The queued player whose options sheet is open, or null when it's closed.
+  const [optionsPlayer, setOptionsPlayer] = useState<QueuedPlayer | null>(null);
+
+  const optionsPartner = queue.find((player) => player.id === optionsPlayer?.partnerId);
+  const partnerChoices = queue.filter(
+    (player) => player.id !== optionsPlayer?.id && !player.partnerId,
+  );
+
+  const handleOpenPlayerOptions = (player: QueuedPlayer) => {
+    setOptionsPlayer(player);
+  };
+
+  const handleClosePlayerOptions = () => {
+    setOptionsPlayer(null);
+  };
+
+  const handleMoveToFront = () => {
+    // TODO: send to the API
+    console.log('Move to front', optionsPlayer?.name);
+    setOptionsPlayer(null);
+  };
+
+  const handleSitOut = () => {
+    // TODO: send to the API
+    console.log('Sit out', optionsPlayer?.name);
+    setOptionsPlayer(null);
+  };
+
+  const handleLockPartner = (partnerId: string) => {
+    // TODO: send to the API
+    console.log('Lock', optionsPlayer?.name, 'with', partnerId);
+    setOptionsPlayer(null);
+  };
+
+  const handleUnlockPartner = () => {
+    // TODO: send to the API
+    console.log('Unlock', optionsPlayer?.name);
+    setOptionsPlayer(null);
+  };
+
+  const handleRemovePlayer = () => {
+    // TODO: send to the API
+    console.log('Left the session', optionsPlayer?.name);
+    setOptionsPlayer(null);
   };
 
   const createEndGameHandler = (court: Court) => () => {
@@ -138,6 +181,19 @@ const RunSession = () => {
           onSave={handleSaveResult}
           onEndWithoutResult={handleEndWithoutResult}
           onClose={handleCloseSheet}
+        />
+      )}
+      {optionsPlayer && (
+        <PlayerOptionsSheet
+          player={optionsPlayer}
+          partner={optionsPartner}
+          partnerChoices={partnerChoices}
+          onMoveToFront={handleMoveToFront}
+          onSitOut={handleSitOut}
+          onLockPartner={handleLockPartner}
+          onUnlockPartner={handleUnlockPartner}
+          onRemove={handleRemovePlayer}
+          onClose={handleClosePlayerOptions}
         />
       )}
     </main>
