@@ -1,0 +1,94 @@
+# Lobby
+
+Lobby runs open-play sessions for doubles games on shared courts. An admin sets up a session with courts and players, and Lobby keeps a fair queue, tracks who is on which court, and records results. Players and the room can see everything live on their phones and on venue screens.
+
+> **Status:** early development. The app is frontend-only for now. Screens use sample data from [`src/mocks/sampleData.ts`](frontend/src/mocks/sampleData.ts) until the API and live updates exist.
+
+## Features
+
+- **Session setup:** name the session, pick 1–12 courts and add players. Lobby shows how many courts can start right away.
+- **Run the session:** see every court with its teams and a running game timer. End a game, pick the winning team and send everyone back into the queue.
+- **Fair queue:** players wait in the order they joined. The next four players fill the next open court.
+  - **Locked pairs:** two players can lock together so they always play as partners. A pair takes one place in line. If a pair doesn't fit in the next game, it keeps its place for the game after.
+  - **Player options:** move a player to the front, sit them out, lock or unlock a partner, or mark that they left.
+- **Leaderboard:** standings ranked by win rate, then games played, then name.
+- **Player dashboard:** a read-only view that players open by scanning a QR code.
+- **Venue screens:** full-screen pages that the admin opens in their own windows and drags to an external monitor:
+  - **QR screen:** a large QR code that links to the player dashboard.
+  - **Live screen:** courts, who's up next and the leaderboard for the whole room.
+
+## Tech stack
+
+- [React 19](https://react.dev) with TypeScript
+- [Vite](https://vite.dev) for the dev server and builds
+- [React Router](https://reactrouter.com) for routing
+- [Tailwind CSS v4](https://tailwindcss.com) for styling
+- [qrcode.react](https://github.com/zpao/qrcode.react) for the QR screen
+- [Oxlint](https://oxc.rs) for linting and [Prettier](https://prettier.io) for formatting
+
+## Getting started
+
+You need a current LTS release of [Node.js](https://nodejs.org) and npm.
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Then open the URL that Vite prints, usually <http://localhost:5173>.
+
+### Scripts
+
+Run these from the `frontend` folder.
+
+| Command           | What it does                                  |
+| ----------------- | --------------------------------------------- |
+| `npm run dev`     | Starts the dev server with hot reload.        |
+| `npm run build`   | Type-checks, then builds to `frontend/dist`.  |
+| `npm run preview` | Serves the production build locally.          |
+| `npm run lint`    | Lints the code with Oxlint.                   |
+
+## Routes
+
+| Path             | Who it's for | What it shows                                      |
+| ---------------- | ------------ | -------------------------------------------------- |
+| `/`              | —            | Redirects to `/admin`.                             |
+| `/admin`         | Admin        | Create a session: name, courts and players.        |
+| `/admin/session` | Admin        | Run the session: courts, queue and game results.   |
+| `/play`          | Players      | Read-only dashboard: courts, queue and standings.  |
+| `/screen/qr`     | Venue screen | A QR code that opens the player dashboard.         |
+| `/screen/live`   | Venue screen | Live courts, who's up next and the leaderboard.    |
+
+## Project structure
+
+```
+frontend/
+├── public/              Static assets (favicon, icons)
+└── src/
+    ├── components/      Shared UI: CourtCard, QueueList, Leaderboard, sheets, FullscreenButton
+    ├── lib/             Domain logic and types
+    │   ├── courts.ts      Court and team types
+    │   ├── elapsed.ts     Game timer hook and mm:ss formatting
+    │   ├── queue.ts       Queue order, locked pairs and picking the next game
+    │   └── standings.ts   Win rates and leaderboard ranking
+    ├── mocks/           Sample data used until the API exists
+    ├── pages/
+    │   ├── admin/         CreateSession, RunSession
+    │   ├── player/        PlayerDashboard
+    │   └── screens/       QrScreen, LiveScreen
+    ├── App.tsx          Routes
+    └── main.tsx         Entry point
+```
+
+## Roadmap
+
+- Backend API to save sessions, players and results
+- Live updates (for example with server-sent events) instead of sample data
+- Venues, with routes under the venue's slug (for example `/riverside/admin` and `/riverside`)
+
+## Contributing
+
+- Use 2-space indentation and single quotes in `.ts` and `.tsx` files. Prettier is set up for this in [`frontend/.prettierrc`](frontend/.prettierrc).
+- Run `npm run lint` and `npm run build` before you commit.
+- Write commit messages in the [Conventional Commits](https://www.conventionalcommits.org) style, for example `feat: add QR screen`.
