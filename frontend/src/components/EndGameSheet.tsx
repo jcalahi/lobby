@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Team } from './CourtCard';
+import type { Team } from '../lib/courts';
 
 type Winner = 'A' | 'B';
 

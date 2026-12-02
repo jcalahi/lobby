@@ -1,9 +1,4 @@
-type Standing = {
-  id: string;
-  name: string;
-  gamesPlayed: number;
-  wins: number;
-};
+import { formatPercent, rankStandings, type Standing } from '../lib/standings';
 
 type LeaderboardProps = {
   standings: Standing[];
@@ -17,24 +12,8 @@ const PODIUM_STYLES = ['bg-ball', 'bg-ball/55', 'bg-ball/25'];
 const pluralize = (count: number, word: string, plural = `${word}s`) =>
   `${count} ${count === 1 ? word : plural}`;
 
-const winRate = (standing: Standing) =>
-  standing.gamesPlayed > 0 ? standing.wins / standing.gamesPlayed : 0;
-
-const formatPercent = (standing: Standing) =>
-  `${Math.round(winRate(standing) * 100)}%`;
-
 const formatRecord = (standing: Standing) =>
   `${standing.wins}–${standing.gamesPlayed - standing.wins}`;
-
-/** Best win rate first; ties go to whoever played more, then by name. */
-const rankStandings = (standings: Standing[]) => {
-  return [...standings].sort(
-    (a, b) =>
-      winRate(b) - winRate(a) ||
-      b.gamesPlayed - a.gamesPlayed ||
-      a.name.localeCompare(b.name),
-  );
-};
 
 const Leaderboard = ({ standings }: LeaderboardProps) => {
   const ranked = rankStandings(standings);
@@ -156,4 +135,3 @@ const Leaderboard = ({ standings }: LeaderboardProps) => {
 };
 
 export { Leaderboard };
-export type { Standing };

@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { CourtCard, type Court } from '../../components/CourtCard';
+import { CourtCard } from '../../components/CourtCard';
 import { Leaderboard } from '../../components/Leaderboard';
 import { QueueList } from '../../components/QueueList';
+import type { Court } from '../../lib/courts';
 import {
   SAMPLE_COURTS,
   SAMPLE_QUEUE,
   SAMPLE_STANDINGS,
-} from '../../sampleData';
+} from '../../mocks/sampleData';
 
 type View = 'courts' | 'leaderboard';
 
@@ -32,15 +33,7 @@ const PlayerDashboard = () => {
   };
 
   const renderCourt = (court: Court) => {
-    return (
-      <CourtCard
-        key={court.courtNumber}
-        courtNumber={court.courtNumber}
-        teamA={court.teamA}
-        teamB={court.teamB}
-        startedAt={court.startedAt}
-      />
-    );
+    return <CourtCard key={court.courtNumber} {...court} />;
   };
 
   const renderCourtsAndQueue = () => {

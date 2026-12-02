@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { CourtCard, type Court } from '../../components/CourtCard';
+import { CourtCard } from '../../components/CourtCard';
 import { EndGameSheet, type Winner } from '../../components/EndGameSheet';
 import { PlayerOptionsSheet } from '../../components/PlayerOptionsSheet';
-import { QueueList, type QueuedPlayer } from '../../components/QueueList';
-import { SAMPLE_COURTS, SAMPLE_QUEUE } from '../../sampleData';
+import { QueueList } from '../../components/QueueList';
+import type { Court } from '../../lib/courts';
+import type { QueuedPlayer } from '../../lib/queue';
+import { SAMPLE_COURTS, SAMPLE_QUEUE } from '../../mocks/sampleData';
 
 /**
  * Opens a venue screen in its own window, so the admin can drag it to an external monitor.
@@ -102,10 +104,7 @@ const RunSession = () => {
     return (
       <CourtCard
         key={court.courtNumber}
-        courtNumber={court.courtNumber}
-        teamA={court.teamA}
-        teamB={court.teamB}
-        startedAt={court.startedAt}
+        {...court}
         onEndGame={createEndGameHandler(court)}
       />
     );

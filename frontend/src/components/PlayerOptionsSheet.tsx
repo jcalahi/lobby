@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { QueuedPlayer } from './QueueList';
+import type { QueuedPlayer } from '../lib/queue';
 
 type PlayerOptionsSheetProps = {
   player: QueuedPlayer;

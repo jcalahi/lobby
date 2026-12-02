@@ -1,7 +1,7 @@
 // TODO: replace with data from the API / SSE stream
-import type { Court } from './components/CourtCard';
-import type { Standing } from './components/Leaderboard';
-import type { QueuedPlayer } from './components/QueueList';
+import type { Court } from '../lib/courts';
+import type { QueuedPlayer } from '../lib/queue';
+import type { Standing } from '../lib/standings';
 
 const minutesAgo = (minutes: number) =>
   new Date(Date.now() - minutes * 60 * 1000);
@@ -18,6 +18,12 @@ const SAMPLE_COURTS: Court[] = [
     teamA: ['Leo M.', 'Ana G.'],
     teamB: ['Chris P.', 'Omar H.'],
     startedAt: minutesAgo(4),
+  },
+  {
+    courtNumber: 3,
+    teamA: ['Zoe K.', 'Ian P.'],
+    teamB: ['Mia L.', 'Sam R.'],
+    startedAt: minutesAgo(1),
   },
 ];
 
