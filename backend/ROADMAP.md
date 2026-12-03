@@ -169,11 +169,8 @@ Replace `frontend/src/mocks/sampleData.ts` with the API and live stream, then de
 
 ## Working with Claude
 
-Read first, then write. For each milestone:
+You type every line yourself; Claude supplies it. For each step:
 
-1. Claude writes one small piece (a function or an endpoint), with comments explaining why each line is there.
-2. You read it and ask about anything unclear.
-3. You change it: Claude gives a small task that builds on it. Breaking it on purpose (remove a line, see what happens) counts too.
-4. You write the next similar piece yourself, and Claude reviews it.
-
-Over time Claude writes less and you write more. Stuck on your own piece? Ask for a hint: a nudge first, then which function or SQL feature to look at, then a small example.
+1. Claude gives the exact code to write (Go or SQL) in the chat, and where it goes. Claude doesn't edit the backend files.
+2. You type it in by hand, not copy-paste, and ask about any line as you go.
+3. You run it and check it with the step's "Done when". Claude can check it too.

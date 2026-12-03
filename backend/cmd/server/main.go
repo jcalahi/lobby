@@ -13,8 +13,32 @@ import (
 	"github.com/jcalahi/lobby/backend/internal/db"
 )
 
+type dbTime struct {
+	Time time.Time `json:"time"`
+}
+
 type Response struct {
 	Status string `json:"status"`
+}
+
+func getDBtime(pool *pgxpool.Pool) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+
+		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+		defer cancel()
+
+		var now time.Time
+		if err := pool.QueryRow(ctx, "select now()").Scan(&now); err != nil {
+			log.Printf("db-time: query: %v", err)
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+
+		if err := json.NewEncoder(w).Encode(dbTime{Time: now}); err != nil {
+			log.Printf("db-time: write response: %v", err)
+		}
+	}
 }
 
 // getHealth returns the /health handler. It takes the pool and returns
@@ -61,7 +85,9 @@ func run() error {
 	log.Println("Connected to database")
 
 	mux := http.NewServeMux()
+
 	mux.HandleFunc("GET /health", getHealth(pool))
+	mux.HandleFunc("GET /db-time", getDBtime(pool))
 
 	log.Println("Listening on :8080")
 	return http.ListenAndServe(":8080", mux)
