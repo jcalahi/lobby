@@ -89,3 +89,54 @@ create table players (
   -- so names on the screens are never ambiguous.
   unique (session_id, name)
 );
+
+-- One game on the court: two teams of two players.
+create table games (
+  id bigint generated always as identity primary key,
+
+  session_id bigint not null references sessions (id) on delete cascade,
+
+  -- Courts are numbered 1, 2, 3...
+  -- The database can't compare this to sessions.court_count; Go checks that.
+  court_number integer not null check (court_number >= 1),
+
+  -- The four players. Each one must be a real row in players.
+  team_a_player1_id bigint not null references players (id),
+  team_a_player2_id bigint not null references players (id),
+  team_b_player1_id bigint not null references players (id),
+  team_b_player2_id bigint not null references players (id),
+
+  started_at timestamptz not null default now(),
+
+  -- Null while the game is being played.
+  ended_at timestamptz,
+
+  -- 'A' or 'B'. Null = no result yet, or the admin ended it without one.
+  winner text check (winner in ('A', 'B')),
+
+  -- Four different people: every pair of the four must differ (6 pairs).
+  check (
+    team_a_player1_id <> team_a_player2_id and
+    team_a_player1_id <> team_b_player1_id and
+    team_a_player1_id <> team_b_player2_id and
+    team_a_player2_id <> team_b_player1_id and
+    team_a_player2_id <> team_b_player2_id and
+    team_b_player1_id <> team_b_player2_id
+  ),
+
+  -- A game can't end before it starts.
+  check (ended_at >= started_at),
+
+  -- A game in progress can't have a winner yet.
+  check (ended_at is not null or winner is null)
+);
+
+-- A "partial" unique index: it only covers rows matching the where.
+-- Result: each court has at most one unfinished game per session,
+-- while finished games on that court can pile up freely.
+create unique index games_one_per_court_idx
+  on games (session_id, court_number)
+  where ended_at is null;
+
+-- For "all games in session X", (standings, history).
+create index games_session_id_idx on games (session_id);

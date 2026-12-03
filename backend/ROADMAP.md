@@ -71,7 +71,7 @@ Create the `lobby` database. Read `DATABASE_URL` from the environment, open a `p
 - Setup: `createdb lobby`, then `export DATABASE_URL=postgres://localhost:5432/lobby`.
 - Done when: `/health` says ok with Postgres.app running, and returns an error status after you stop Postgres.app.
 
-### ☐ 2. Schema by hand
+### ☑ 2. Schema by hand
 
 Write `internal/db/migrations/001_init.sql` and run it with `psql lobby -f ...`. Insert a few rows by hand and query them.
 
