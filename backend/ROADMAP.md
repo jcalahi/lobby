@@ -62,7 +62,7 @@ Build `cmd/server/main.go` with `GET /health` that returns `{"status":"ok"}`.
 - Read: [A Tour of Go](https://go.dev/tour) (Basics + Methods), [Routing enhancements in Go 1.22](https://go.dev/blog/routing-enhancements).
 - Done when: `go run ./cmd/server` then `curl localhost:8080/health` prints `{"status":"ok"}`.
 
-### ☐ 1. Connect to Postgres
+### ☑ 1. Connect to Postgres
 
 Create the `lobby` database. Read `DATABASE_URL` from the environment, open a `pgxpool`, and make `/health` ping the database.
 
@@ -169,6 +169,11 @@ Replace `frontend/src/mocks/sampleData.ts` with the API and live stream, then de
 
 ## Working with Claude
 
-- Claude doesn't write backend code unless you ask for a specific piece.
-- Stuck? Ask for a hint. Hints go from a nudge, to which function or SQL feature to look at, to a small example of the idea.
-- Finished a milestone? Ask for a review: bugs, more idiomatic Go and SQL, and why.
+Read first, then write. For each milestone:
+
+1. Claude writes one small piece (a function or an endpoint), with comments explaining why each line is there.
+2. You read it and ask about anything unclear.
+3. You change it: Claude gives a small task that builds on it. Breaking it on purpose (remove a line, see what happens) counts too.
+4. You write the next similar piece yourself, and Claude reviews it.
+
+Over time Claude writes less and you write more. Stuck on your own piece? Ask for a hint: a nudge first, then which function or SQL feature to look at, then a small example.
