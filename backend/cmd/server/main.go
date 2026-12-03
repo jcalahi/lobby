@@ -84,6 +84,10 @@ func run() error {
 
 	log.Println("Connected to database")
 
+	if err := db.Migrate(context.Background(), pool); err != nil {
+		return err
+	}
+
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /health", getHealth(pool))
