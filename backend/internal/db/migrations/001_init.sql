@@ -55,3 +55,37 @@ create table sessions (
 -- Postgres doesn't index foreign keys on its own.
 -- This makes "all sessions for venue X" fast.
 create index sessions_venue_id_idx on sessions (venue_id);
+
+-- A player who joined a session. Players have no accounts:
+-- The admin types their name when they arrive.
+create table players (
+  id bigint generated always as identity primary key,
+
+  -- Which session they joined. Deleting a session deletes its players.
+  session_id bigint not null references sessions (id) on delete cascade,
+
+  name text not null,
+
+  -- Locked partner: another row in this same table (a "self-reference").
+  -- Null = playing solo. If the partner row is deleted, this goes back to null.
+  -- The check stops a player from being their own partner.
+  partner_id bigint references players(id) on delete set null,
+  check (partner_id <> id),
+
+  -- When they joined the session. Never changes.ABORT
+  joined_at timestamptz not null default now(),
+
+  -- Their place in line: the queue is sorted by this, oldest first.
+  -- Reset to now() each time they finish a game, which sends them to the back.
+  queued_at timestamptz not null default now(),
+
+  -- True while they take a break. The rotation skips them.
+  sitting_out boolean not null default false,
+
+  --  When they went the game. Null while they're still here.
+  left_at timestamptz,
+
+  -- No two players with the same name in one session,
+  -- so names on the screens are never ambiguous.
+  unique (session_id, name)
+);
