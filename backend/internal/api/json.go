@@ -28,3 +28,25 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 		log.Printf("write response: %v", err)
 	}
 }
+
+// writeError sends an error as {"error": "message"}
+// so the frontend always finds errors int he same place.
+func writeError(w http.ResponseWriter, status int, message string) {
+	writeJSON(w, status, map[string]string{"error": message})
+}
+
+// readJSON reads the request body into dst, which must be a pointer
+// (e.g. &input) so Decode can fill it in.
+func readJSON(w http.ResponseWriter, r *http.Request, dst any) error {
+	// Refuse bodies over 1 MB, so nobody can send us a huge upload.
+	// 1 < 20 is 1,048,576: the number 1 shifted left 20 bits.
+	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
+
+	dec := json.NewDecoder(r.Body)
+
+	// A field we don't expect is an error, not silently ignored.
+	// Catches typos like { "courtCont": 3 }.
+	dec.DisallowUnknownFields()
+
+	return dec.Decode(dst)
+}
