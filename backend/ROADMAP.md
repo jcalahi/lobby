@@ -1,51 +1,66 @@
 # Lobby backend — roadmap
 
-Go + PostgreSQL, written by hand to learn both. One milestone at a time:
+Python + PostgreSQL, written by hand to learn both. One milestone at a time:
 read the brief, build it, check it with the "Done when" step, then ask for a review.
 
-**Stack:** Go 1.26 standard library (`net/http`, `encoding/json`, `embed`, `testing`),
-[pgx v5](https://pkg.go.dev/github.com/jackc/pgx/v5) with `pgxpool`, PostgreSQL via Postgres.app,
-[bcrypt](https://pkg.go.dev/golang.org/x/crypto/bcrypt). No web framework, no ORM.
+The first version was written in Go and is kept under the `go-backend` git tag
+(`git show go-backend:backend/internal/db/migrate.go`, for example).
+
+**Stack:** Python 3.14 managed with [uv](https://docs.astral.sh/uv/),
+[FastAPI](https://fastapi.tiangolo.com/) with [Pydantic](https://docs.pydantic.dev/latest/),
+[psycopg 3](https://www.psycopg.org/psycopg3/docs/) with `psycopg_pool`, PostgreSQL via Postgres.app,
+[pytest](https://docs.pytest.org/), [Ruff](https://docs.astral.sh/ruff/) for formatting,
+[bcrypt](https://pypi.org/project/bcrypt/). Raw SQL, no ORM. Async (`async def`) throughout.
+
+## Running it
+
+```sh
+cd backend
+uv run --env-file .env fastapi dev lobby/main.py --port 8080   # server, reloads on save
+uv run pytest                                                  # tests
+uv run ruff format                                             # format every file
+```
+
+`.env` holds `DATABASE_URL=postgres://localhost:5432/lobby` and is not committed.
 
 ## Folder structure
 
-Start with just `cmd/server/main.go` and add folders when a milestone needs them.
+Add files and folders when a milestone needs them.
 
 ```
 backend/
-  go.mod
+  pyproject.toml         # project and dependencies (like go.mod)
+  uv.lock                # exact versions (like go.sum)
   ROADMAP.md
-  cmd/
-    server/
-      main.go            # reads config, connects to the DB, sets up routes, starts the server
-  internal/              # code only this app can import
-    db/
-      db.go              # connect: create the pgxpool from DATABASE_URL
-      migrate.go         # runs the embedded .sql files in order
-      migrations/
-        001_init.sql     # tables, constraints, indexes
-    queue/               # rotation engine: plain Go, no database, no HTTP
-      queue.go
-      queue_test.go
+  migrations/
+    001_init.sql         # tables, constraints, indexes
+  lobby/                 # the app's package
+    __init__.py
+    main.py              # creates the FastAPI app; on startup opens the pool and runs migrations
+    db.py                # create the connection pool from DATABASE_URL
+    migrate.py           # runs migrations/*.sql in order
+    queue.py             # rotation engine: plain Python, no database, no HTTP
     store/               # every SQL query lives here, one file per table
-      sessions.go
-      players.go
-      games.go
-    api/                 # HTTP: routes, handlers, JSON helpers, middleware
-      routes.go
-      sessions.go
-      players.go
-      games.go
-      live.go            # SSE endpoint
-      auth.go            # admin sign-in and the "admin only" middleware
-      json.go            # writeJSON / readJSON / writeError helpers
+      __init__.py
+      sessions.py
+      players.py
+      games.py
+    api/                 # HTTP: routers, request/response models, auth
+      __init__.py
+      sessions.py
+      players.py
+      games.py
+      live.py            # SSE endpoint
+      auth.py            # admin sign-in and the "admin only" dependency
+  tests/
+    test_queue.py
 ```
 
 How the pieces depend on each other (arrows point at what gets imported):
 
 ```
-cmd/server → api → store → db
-              ↘ queue ↙
+main → api → store → db
+        ↘ queue ↙
 ```
 
 - `queue` knows nothing about HTTP or SQL, so it's easy to test.
@@ -56,24 +71,23 @@ cmd/server → api → store → db
 
 ### ☑ 0. Hello server
 
-Build `cmd/server/main.go` with `GET /health` that returns `{"status":"ok"}`.
+Build `lobby/main.py` with `GET /health` that returns `{"status": "ok"}`.
 
-- Learn: modules (`go mod init`), packages, `main`, `http.NewServeMux`, `http.HandlerFunc`, `json.NewEncoder`.
-- Read: [A Tour of Go](https://go.dev/tour) (Basics + Methods), [Routing enhancements in Go 1.22](https://go.dev/blog/routing-enhancements).
-- Done when: `go run ./cmd/server` then `curl localhost:8080/health` prints `{"status":"ok"}`.
+- Learn: `uv init` / `uv add` / `uv run`, packages and `__init__.py`, `FastAPI()`, decorators (`@app.get`), type hints.
+- Read: [The Python Tutorial](https://docs.python.org/3/tutorial/) (sections 3–6), [FastAPI: First Steps](https://fastapi.tiangolo.com/tutorial/first-steps/).
+- Done when: `uv run fastapi dev lobby/main.py --port 8080` then `curl localhost:8080/health` prints `{"status":"ok"}`.
 
-### ☑ 1. Connect to Postgres
+### ☐ 1. Connect to Postgres
 
-Create the `lobby` database. Read `DATABASE_URL` from the environment, open a `pgxpool`, and make `/health` ping the database.
+Read `DATABASE_URL` from the environment, open an `AsyncConnectionPool` when the app starts (and close it when it stops), and make `/health` run `select 1`.
 
-- Learn: `os.Getenv`, `context.Context`, returning and wrapping errors (`fmt.Errorf("...: %w", err)`), `defer pool.Close()`.
-- Read: [Go blog: context](https://go.dev/blog/context), [pgxpool docs](https://pkg.go.dev/github.com/jackc/pgx/v5/pgxpool).
-- Setup: `createdb lobby`, then `export DATABASE_URL=postgres://localhost:5432/lobby`.
-- Done when: `/health` says ok with Postgres.app running, and returns an error status after you stop Postgres.app.
+- Learn: `os.environ`, `async def` / `await`, `async with`, FastAPI's `lifespan`, `try` / `except`, returning a 503 with `JSONResponse(status_code=...)`.
+- Read: [FastAPI: Concurrency and async/await](https://fastapi.tiangolo.com/async/), [FastAPI: Lifespan events](https://fastapi.tiangolo.com/advanced/events/), [psycopg: Connection pools](https://www.psycopg.org/psycopg3/docs/advanced/pool.html), [Python tutorial: Errors and exceptions](https://docs.python.org/3/tutorial/errors.html).
+- Done when: `/health` says ok with Postgres.app running, and returns a 503 after you stop Postgres.app.
 
 ### ☑ 2. Schema by hand
 
-Write `internal/db/migrations/001_init.sql` and run it with `psql lobby -f ...`. Insert a few rows by hand and query them.
+Write `migrations/001_init.sql` and run it with `psql lobby -f ...`. Insert a few rows by hand and query them. Done during the Go version; the SQL carries over unchanged.
 
 Tables:
 
@@ -87,12 +101,12 @@ Tables:
 - Done when: you can insert a venue, a session, 8 players and a game in `psql`, and the database rejects bad data (a `winner` of `'C'`, a game on a session that doesn't exist).
 - Stretch: a partial unique index so a player can't be in two unfinished games.
 
-### ☑ 3. Migration runner
+### ☐ 3. Migration runner
 
-Embed the `migrations/` folder and run each file once at startup, in order. Record what ran in a `schema_migrations` table.
+Read the `.sql` files in `migrations/` and run each one once at startup, in order. Record what ran in a `schema_migrations` table.
 
-- Learn: `//go:embed`, `fs.ReadDir`, sorting, running each file inside a transaction (`pool.Begin`, `tx.Commit`, `defer tx.Rollback`).
-- Read: [embed package](https://pkg.go.dev/embed), [Transactions](https://www.postgresql.org/docs/current/tutorial-transactions.html).
+- Learn: `pathlib.Path` (`Path(__file__).parent`, `.glob("*.sql")`, `.read_text()`), `sorted`, transactions with `async with conn.transaction():` (commits at the end, rolls back on any exception).
+- Read: [pathlib](https://docs.python.org/3/library/pathlib.html), [psycopg: Transactions](https://www.psycopg.org/psycopg3/docs/basic/transactions.html), [Postgres: Transactions](https://www.postgresql.org/docs/current/tutorial-transactions.html).
 - Done when: on an empty database, starting the server creates the tables, and starting it again does nothing.
 
 ### ☐ 4. First real endpoints
@@ -101,15 +115,15 @@ Embed the `migrations/` folder and run each file once at startup, in order. Reco
 - `POST /sessions/{id}/players` adds a player.
 - `GET /sessions/{id}/queue` lists waiting players in queue order.
 
-Put the SQL in `internal/store`, the HTTP in `internal/api`.
+Put the SQL in `lobby/store`, the HTTP in `lobby/api` (one `APIRouter` per file, included in `main.py`).
 
-- Learn: structs with `json:"..."` tags, `json.NewDecoder(r.Body)`, `r.PathValue("id")`, `INSERT ... RETURNING`, `pool.Query` + `rows.Scan` (or `pgx.CollectRows`), HTTP status codes (201, 400, 404).
-- Read: [pgx: CollectRows](https://pkg.go.dev/github.com/jackc/pgx/v5#CollectRows), [Effective Go](https://go.dev/doc/effective_go) (Errors, Structs).
-- Done when: with `curl` you can create a session, add 8 players and get them back in order. Bad JSON returns 400.
+- Learn: Pydantic `BaseModel` for request and response bodies, path parameters (`session_id: int`), `APIRouter`, query parameters with `%s` placeholders (never f-strings in SQL), `INSERT ... RETURNING`, `fetchone` / `fetchall` with `class_row`, `HTTPException`, status codes (201, 404, 422).
+- Read: [FastAPI: Request body](https://fastapi.tiangolo.com/tutorial/body/), [FastAPI: Bigger applications](https://fastapi.tiangolo.com/tutorial/bigger-applications/), [psycopg: Passing parameters](https://www.psycopg.org/psycopg3/docs/basic/params.html), [psycopg: Row factories](https://www.psycopg.org/psycopg3/docs/advanced/rows.html).
+- Done when: with `curl` (or `/docs`) you can create a session, add 8 players and get them back in order. Bad JSON returns 422, an unknown session returns 404.
 
-### ☐ 5. Rotation engine (`internal/queue`)
+### ☐ 5. Rotation engine (`lobby/queue.py`)
 
-Plain functions, no database, with table-driven tests:
+Plain functions, no database, with parametrized tests in `tests/test_queue.py`:
 
 - Group locked partners into one spot.
 - Pick the next 4 from the front: a pair that doesn't fit is skipped and keeps its place.
@@ -118,20 +132,20 @@ Plain functions, no database, with table-driven tests:
 
 This is the same logic as `frontend/src/lib/queue.ts`. That file is a useful reference.
 
-- Learn: slices, maps, `for range`, writing small pure functions, `testing`, `t.Run`, table-driven tests, `go test ./...`.
-- Read: [Table-driven tests](https://go.dev/wiki/TableDrivenTests).
-- Done when: `go test ./internal/queue` passes, with cases for 0–3 players waiting, a pair at the front, a pair that doesn't fit, and two pairs.
+- Learn: `@dataclass`, lists, dicts, `for` loops, list comprehensions, small pure functions, `assert`, `@pytest.mark.parametrize`.
+- Read: [Python tutorial: Data structures](https://docs.python.org/3/tutorial/datastructures.html), [dataclasses](https://docs.python.org/3/library/dataclasses.html), [pytest: Parametrizing tests](https://docs.pytest.org/en/stable/how-to/parametrize.html).
+- Done when: `uv run pytest` passes, with cases for 0–3 players waiting, a pair at the front, a pair that doesn't fit, and two pairs.
 
 ### ☐ 6. End game (the big one)
 
-`POST /sessions/{id}/games/{gameId}/end` with `{"winner":"A"}`, `"B"` or no result. In **one transaction**:
+`POST /sessions/{id}/games/{game_id}/end` with `{"winner": "A"}`, `"B"` or no result. In **one transaction**:
 
 1. Save the result and `ended_at`.
 2. Put the 4 players back in the queue (new `queued_at`).
 3. Pick the next 4 with the rotation engine and start a new game on the same court.
 
-- Learn: transactions across several queries, `SELECT ... FOR UPDATE` so two "end game" calls at once can't take the same players, rollback on any error.
-- Read: [Explicit locking](https://www.postgresql.org/docs/current/explicit-locking.html).
+- Learn: transactions across several queries, `SELECT ... FOR UPDATE` so two "end game" calls at once can't take the same players, rollback on any exception, `Literal["A", "B"] | None` in a Pydantic model.
+- Read: [Explicit locking](https://www.postgresql.org/docs/current/explicit-locking.html), [psycopg: Transactions](https://www.psycopg.org/psycopg3/docs/basic/transactions.html).
 - Done when: ending a game starts the next one right away, and if any step fails nothing changes.
 
 ### ☐ 7. Standings and the live snapshot
@@ -139,24 +153,24 @@ This is the same logic as `frontend/src/lib/queue.ts`. That file is a useful ref
 - A SQL **view** for standings: games played, wins and losses per player, from `games`.
 - `GET /venues/{slug}/live` returns the courts, the queue (with who's in the next game) and the standings. The player page and both venue screens use this.
 
-- Learn: `create view`, joins, `group by`, `count(*) filter (where ...)`, nested JSON structs in Go.
-- Read: [Views](https://www.postgresql.org/docs/current/tutorial-views.html), [Aggregate functions](https://www.postgresql.org/docs/current/tutorial-agg.html).
+- Learn: `create view`, joins, `group by`, `count(*) filter (where ...)`, nested Pydantic models.
+- Read: [Views](https://www.postgresql.org/docs/current/tutorial-views.html), [Aggregate functions](https://www.postgresql.org/docs/current/tutorial-agg.html), [Pydantic: Models](https://docs.pydantic.dev/latest/concepts/models/).
 - Done when: the snapshot matches what the frontend mocks show (`frontend/src/mocks/sampleData.ts`).
 
 ### ☐ 8. Live updates
 
-`GET /venues/{slug}/stream` sends a new snapshot over Server-Sent Events whenever something changes. After each change, run `NOTIFY session_changed`. The server `LISTEN`s and pushes to every open stream.
+`GET /venues/{slug}/stream` sends a new snapshot over Server-Sent Events whenever something changes. After each change, run `NOTIFY session_changed`. The server `LISTEN`s on its own connection and pushes to every open stream.
 
-- Learn: goroutines, channels, `select`, `http.Flusher`, `r.Context().Done()` for closed connections, `pgx` `WaitForNotification`.
-- Read: [MDN: Using server-sent events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events), [NOTIFY](https://www.postgresql.org/docs/current/sql-notify.html).
+- Learn: async generators (`async def` + `yield`), `StreamingResponse` with `media_type="text/event-stream"`, `asyncio.Queue`, `asyncio.create_task`, `await request.is_disconnected()` for closed connections, psycopg `conn.notifies()`.
+- Read: [MDN: Using server-sent events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events), [FastAPI: StreamingResponse](https://fastapi.tiangolo.com/advanced/custom-response/#streamingresponse), [psycopg: Asynchronous notifications](https://www.psycopg.org/psycopg3/docs/advanced/async.html#asynchronous-notifications), [asyncio](https://docs.python.org/3/library/asyncio.html), [NOTIFY](https://www.postgresql.org/docs/current/sql-notify.html).
 - Done when: `curl -N localhost:8080/venues/riverside/stream` prints a new snapshot every time you end a game in another terminal.
 
 ### ☐ 9. Admin sign-in
 
-`POST /admin/login` checks the venue password and sets a cookie. Middleware protects every admin route. Player and screen endpoints stay public.
+`POST /admin/login` checks the venue password and sets a cookie. A dependency protects every admin route. Player and screen endpoints stay public.
 
-- Learn: `bcrypt.GenerateFromPassword` / `CompareHashAndPassword`, `http.SetCookie` (`HttpOnly`, `Secure`, `SameSite`), middleware as `func(http.Handler) http.Handler`.
-- Read: [bcrypt](https://pkg.go.dev/golang.org/x/crypto/bcrypt), [MDN: Set-Cookie](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie).
+- Learn: `uv add bcrypt`, `bcrypt.hashpw` / `bcrypt.checkpw`, `response.set_cookie(...)` (`httponly`, `secure`, `samesite`), FastAPI dependencies with `Depends(...)`.
+- Read: [bcrypt](https://pypi.org/project/bcrypt/), [FastAPI: Dependencies](https://fastapi.tiangolo.com/tutorial/dependencies/), [FastAPI: Response cookies](https://fastapi.tiangolo.com/advanced/response-cookies/), [MDN: Set-Cookie](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie).
 - Done when: admin routes return 401 without the cookie and work with it.
 
 ### ☐ 10. Connect the frontend
@@ -171,6 +185,6 @@ Replace `frontend/src/mocks/sampleData.ts` with the API and live stream, then de
 
 You type every line yourself; Claude supplies it. For each step:
 
-1. Claude gives the exact code to write (Go or SQL) in the chat, and where it goes. Claude doesn't edit the backend files.
+1. Claude gives the exact code to write (Python or SQL) in the chat, and where it goes. Claude doesn't edit the backend code.
 2. You type it in by hand, not copy-paste, and ask about any line as you go.
 3. You run it and check it with the step's "Done when". Claude can check it too.
