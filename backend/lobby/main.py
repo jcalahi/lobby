@@ -1,8 +1,28 @@
-from fastapi import FastAPI
+from contextlib import asynccontextmanager
 
-app = FastAPI()
+import psycopg
+from fastapi import FastAPI
+from fastapi.responses import JSONResponse
+
+from lobby.db import pool
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await pool.open(wait=True, timeout=5)
+    yield
+    await pool.close()
+
+
+app = FastAPI(lifespan=lifespan)
 
 
 @app.get("/health")
-def health() -> dict[str, str]:
+async def health():
+    try:
+        async with pool.connection(timeout=2) as conn:
+            await conn.execute("select 1")
+    except psycopg.OperationalError:
+        return JSONResponse({"status": "database unavailable"}, status_code=503)
+
     return {"status": "ok"}
