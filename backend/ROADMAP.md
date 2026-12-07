@@ -77,7 +77,7 @@ Build `lobby/main.py` with `GET /health` that returns `{"status": "ok"}`.
 - Read: [The Python Tutorial](https://docs.python.org/3/tutorial/) (sections 3–6), [FastAPI: First Steps](https://fastapi.tiangolo.com/tutorial/first-steps/).
 - Done when: `uv run fastapi dev lobby/main.py --port 8080` then `curl localhost:8080/health` prints `{"status":"ok"}`.
 
-### ☐ 1. Connect to Postgres
+### ☑ 1. Connect to Postgres
 
 Read `DATABASE_URL` from the environment, open an `AsyncConnectionPool` when the app starts (and close it when it stops), and make `/health` run `select 1`.
 
