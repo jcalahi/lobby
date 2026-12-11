@@ -1,5 +1,5 @@
 -- 001_init.sql: the first version of the Lobby schema.
--- Run it by hand for now:  psql lobby -f internal/db/migrations/001_init.sql
+-- Run it by hand for now:  psql lobby -f migrations/001_init.sql
 -- (Milestone 3 will run it automatically when the server starts.)
 
 -- A venue is a place that runs open play, e.g. "Riverside Pickleball".
