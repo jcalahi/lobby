@@ -101,7 +101,7 @@ Tables:
 - Done when: you can insert a venue, a session, 8 players and a game in `psql`, and the database rejects bad data (a `winner` of `'C'`, a game on a session that doesn't exist).
 - Stretch: a partial unique index so a player can't be in two unfinished games.
 
-### ☐ 3. Migration runner
+### ☑ 3. Migration runner
 
 Read the `.sql` files in `migrations/` and run each one once at startup, in order. Record what ran in a `schema_migrations` table.
 
