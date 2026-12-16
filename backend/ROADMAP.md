@@ -92,7 +92,7 @@ Write `migrations/001_init.sql` and run it with `psql lobby -f ...`. Insert a fe
 Tables:
 
 - `venues`: name, slug (unique), admin password hash
-- `sessions`: venue, name, court count, status, started/ended times
+- `sessions`: venue, name, court count, started/ended times (no `ended_at` = still running)
 - `players`: session, name, `partner_id`, `queued_at`, `sitting_out`, `left_at`
 - `games`: session, court number, 4 player ids (team A × 2, team B × 2), `started_at`, `ended_at`, `winner` (`'A'`, `'B'` or null)
 
@@ -101,7 +101,7 @@ Tables:
 - Done when: you can insert a venue, a session, 8 players and a game in `psql`, and the database rejects bad data (a `winner` of `'C'`, a game on a session that doesn't exist).
 - Stretch: a partial unique index so a player can't be in two unfinished games.
 
-### ☐ 3. Migration runner
+### ☑ 3. Migration runner
 
 Read the `.sql` files in `migrations/` and run each one once at startup, in order. Record what ran in a `schema_migrations` table.
 
@@ -113,7 +113,7 @@ Read the `.sql` files in `migrations/` and run each one once at startup, in orde
 
 - `POST /sessions` creates a session.
 - `POST /sessions/{id}/players` adds a player.
-- `GET /sessions/{id}/queue` lists waiting players in queue order.
+- `GET /sessions/{id}/queue` lists waiting players in queue order (`order by queued_at, id`, because players requeued together share a `queued_at`).
 
 Put the SQL in `lobby/store`, the HTTP in `lobby/api` (one `APIRouter` per file, included in `main.py`).
 
@@ -150,7 +150,7 @@ This is the same logic as `frontend/src/lib/queue.ts`. That file is a useful ref
 
 ### ☐ 7. Standings and the live snapshot
 
-- A SQL **view** for standings: games played, wins and losses per player, from `games`.
+- A SQL **view** for standings: games played, wins and losses per player, from `games`. Only count games with a winner, so a game ended without a result isn't a loss.
 - `GET /venues/{slug}/live` returns the courts, the queue (with who's in the next game) and the standings. The player page and both venue screens use this.
 
 - Learn: `create view`, joins, `group by`, `count(*) filter (where ...)`, nested Pydantic models.
@@ -179,6 +179,7 @@ Replace `frontend/src/mocks/sampleData.ts` with the API and live stream, then de
 
 ## Open decisions
 
+- **Missing endpoints:** no milestone covers sit out (and coming back), lock/unlock partner, move to front, left the session, or ending a session. Decide where they go before milestone 10.
 - **Team split:** when 4 players start a game, who plays with whom? Queue order (1 & 4 vs 2 & 3), random, or something else? Locked pairs always stay together. Decide before milestone 5.
 
 ## Working with Claude

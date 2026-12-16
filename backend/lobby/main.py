@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 
 import psycopg
@@ -5,11 +6,15 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 
 from lobby.db import pool
+from lobby.migrate import migrate
+
+logging.basicConfig(level=logging.INFO)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await pool.open(wait=True, timeout=5)
+    await migrate(pool)
     yield
     await pool.close()
 

@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
 /* Design tokens from the Lobby UI canvas.
    Each --color-* becomes utilities like bg-ink, text-muted, border-line. */
@@ -21,8 +21,8 @@
   --color-tv-muted: #a9b8b0;
 
   /* Type */
-  --font-sans: 'Inter', system-ui, sans-serif;
-  --font-display: 'Space Grotesk', 'Inter', sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter", sans-serif;
 }
 
 @layer base {

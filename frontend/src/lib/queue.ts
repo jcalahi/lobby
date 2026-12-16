@@ -2,8 +2,8 @@ type QueuedPlayer = {
   id: string;
   name: string;
   gamesPlayed: number;
-  /** When the player joined (or rejoined) the queue. */
-  queuedAt: string | Date;
+  /** When the player joined (or rejoined) the queue, as an ISO string. */
+  queuedAt: string;
   /** Set on both players of a locked pair. */
   partnerId?: string;
 };

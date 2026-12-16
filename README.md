@@ -2,7 +2,7 @@
 
 Lobby runs open-play sessions for doubles games on shared courts. An admin sets up a session with courts and players, and Lobby keeps a fair queue, tracks who is on which court, and records results. Players and the room can see everything live on their phones and on venue screens.
 
-> **Status:** early development. The app is frontend-only for now. Screens use sample data from [`src/mocks/sampleData.ts`](frontend/src/mocks/sampleData.ts) until the API and live updates exist.
+> **Status:** early development. The backend has its database schema and a health check, but no session API yet. Screens use sample data from [`sampleData.ts`](frontend/src/mocks/sampleData.ts) until the two are connected.
 
 ## Features
 
@@ -19,12 +19,16 @@ Lobby runs open-play sessions for doubles games on shared courts. An admin sets 
 
 ## Tech stack
 
+Frontend:
+
 - [React 19](https://react.dev) with TypeScript
 - [Vite](https://vite.dev) for the dev server and builds
 - [React Router](https://reactrouter.com) for routing
 - [Tailwind CSS v4](https://tailwindcss.com) for styling
 - [qrcode.react](https://github.com/zpao/qrcode.react) for the QR screen
 - [Oxlint](https://oxc.rs) for linting and [Prettier](https://prettier.io) for formatting
+
+Backend: Python with [FastAPI](https://fastapi.tiangolo.com) and PostgreSQL. See the [backend roadmap](backend/ROADMAP.md) for the full stack, how to run it and what's next.
 
 ## Getting started
 
@@ -63,8 +67,9 @@ Run these from the `frontend` folder.
 ## Project structure
 
 ```
+backend/                 FastAPI app, SQL migrations and roadmap
 frontend/
-├── public/              Static assets (favicon, icons)
+├── public/              Static assets (favicon)
 └── src/
     ├── components/      Shared UI: CourtCard, QueueList, Leaderboard, sheets, FullscreenButton
     ├── lib/             Domain logic and types
@@ -83,12 +88,12 @@ frontend/
 
 ## Roadmap
 
-- Backend API to save sessions, players and results
+- Backend API (in progress) to save sessions, players and results
 - Live updates (for example with server-sent events) instead of sample data
 - Venues, with routes under the venue's slug (for example `/riverside/admin` and `/riverside`)
 
 ## Contributing
 
-- Use 2-space indentation and single quotes in `.ts` and `.tsx` files. Prettier is set up for this in [`frontend/.prettierrc`](frontend/.prettierrc).
+- Use 2-space indentation and single quotes in `.ts` and `.tsx` files. Run `npx prettier --write src` from `frontend` to format.
 - Run `npm run lint` and `npm run build` before you commit.
 - Write commit messages in the [Conventional Commits](https://www.conventionalcommits.org) style, for example `feat: add QR screen`.

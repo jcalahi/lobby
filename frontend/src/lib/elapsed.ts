@@ -14,7 +14,7 @@ const formatElapsed = (ms: number) => {
 };
 
 /** Milliseconds since `startedAt`. Re-renders every second so it ticks. */
-const useElapsed = (startedAt: string | Date) => {
+const useElapsed = (startedAt: string) => {
   const [now, setNow] = useState(() => Date.now());
 
   const start = new Date(startedAt).getTime();

@@ -1,5 +1,6 @@
 import os
 
+from psycopg import AsyncConnection
 from psycopg_pool import AsyncConnectionPool
 
-pool = AsyncConnectionPool(os.environ["DATABASE_URL"], open=False)
+pool = AsyncConnectionPool[AsyncConnection](os.environ["DATABASE_URL"], open=False)
