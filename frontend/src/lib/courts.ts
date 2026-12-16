@@ -4,8 +4,8 @@ type Court = {
   courtNumber: number;
   teamA: Team;
   teamB: Team;
-  /** When the game started, e.g. an ISO string from the API. */
-  startedAt: string | Date;
+  /** When the game started, as an ISO string. */
+  startedAt: string;
 };
 
 export type { Court, Team };

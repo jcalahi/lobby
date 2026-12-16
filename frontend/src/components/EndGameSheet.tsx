@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import type { Team } from '../lib/courts';
+import { Sheet } from './Sheet';
 
 type Winner = 'A' | 'B';
 
@@ -27,12 +28,6 @@ const EndGameSheet = ({
   onClose,
 }: EndGameSheetProps) => {
   const [winner, setWinner] = useState<Winner | null>(null);
-  const dialogRef = useRef<HTMLDialogElement>(null);
-
-  // Open as a modal when the sheet is shown: adds the backdrop, traps focus and closes on Esc.
-  useEffect(() => {
-    dialogRef.current?.showModal();
-  }, []);
 
   const teams: TeamOption[] = [
     { id: 'A', label: 'Team A', names: teamA },
@@ -91,66 +86,30 @@ const EndGameSheet = ({
   };
 
   return (
-    <dialog
-      ref={dialogRef}
-      onClose={onClose}
-      aria-labelledby="end-game-heading"
-      className="mx-0 mt-auto mb-0 w-full max-w-none rounded-t-3xl bg-surface p-5 pb-7 text-ink backdrop:bg-ink/50 md:m-auto md:max-w-md md:rounded-3xl"
-    >
-      <div className="flex flex-col gap-5">
-        <header className="flex items-start justify-between gap-3">
-          <div className="flex flex-col gap-1">
-            <p className="text-sm font-semibold text-muted">Court {courtNumber}</p>
-            <h2 id="end-game-heading" className="font-display text-2xl font-bold">
-              Who won?
-            </h2>
-          </div>
-          <button
-            type="button"
-            aria-label="Close"
-            onClick={onClose}
-            className="flex size-11 cursor-pointer items-center justify-center rounded-xl text-ink"
-          >
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </button>
-        </header>
-        <fieldset className="flex flex-col gap-3">
-          <legend className="sr-only">Winning team</legend>
-          {teams.map(renderTeamOption)}
-        </fieldset>
-        <p className="text-sm text-muted">
-          All 4 players go back to the queue.
-        </p>
-        <div className="flex flex-col gap-2">
-          <button
-            type="button"
-            disabled={!winner}
-            onClick={handleSave}
-            className="h-14 rounded-2xl bg-ink font-display text-lg font-bold text-surface enabled:cursor-pointer disabled:opacity-40"
-          >
-            Save result &amp; end game
-          </button>
-          <button
-            type="button"
-            onClick={onEndWithoutResult}
-            className="h-11 cursor-pointer rounded-xl text-sm font-semibold text-ink"
-          >
-            End without a result
-          </button>
-        </div>
+    <Sheet label={`Court ${courtNumber}`} title="Who won?" onClose={onClose}>
+      <fieldset className="flex flex-col gap-3">
+        <legend className="sr-only">Winning team</legend>
+        {teams.map(renderTeamOption)}
+      </fieldset>
+      <p className="text-sm text-muted">All 4 players go back to the queue.</p>
+      <div className="flex flex-col gap-2">
+        <button
+          type="button"
+          disabled={!winner}
+          onClick={handleSave}
+          className="h-14 rounded-2xl bg-ink font-display text-lg font-bold text-surface enabled:cursor-pointer disabled:opacity-40"
+        >
+          Save result &amp; end game
+        </button>
+        <button
+          type="button"
+          onClick={onEndWithoutResult}
+          className="h-11 cursor-pointer rounded-xl text-sm font-semibold text-ink"
+        >
+          End without a result
+        </button>
       </div>
-    </dialog>
+    </Sheet>
   );
 };
 

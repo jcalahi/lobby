@@ -4,7 +4,7 @@ import type { QueuedPlayer } from '../lib/queue';
 import type { Standing } from '../lib/standings';
 
 const minutesAgo = (minutes: number) =>
-  new Date(Date.now() - minutes * 60 * 1000);
+  new Date(Date.now() - minutes * 60 * 1000).toISOString();
 
 const SAMPLE_COURTS: Court[] = [
   {

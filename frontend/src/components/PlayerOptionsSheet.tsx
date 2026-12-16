@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import type { QueuedPlayer } from '../lib/queue';
+import { Sheet } from './Sheet';
 
 type PlayerOptionsSheetProps = {
   player: QueuedPlayer;
@@ -46,12 +47,6 @@ const PlayerOptionsSheet = ({
   onClose,
 }: PlayerOptionsSheetProps) => {
   const [isChoosingPartner, setIsChoosingPartner] = useState(false);
-  const dialogRef = useRef<HTMLDialogElement>(null);
-
-  // Open as a modal when the sheet is shown: adds the backdrop, traps focus and closes on Esc.
-  useEffect(() => {
-    dialogRef.current?.showModal();
-  }, []);
 
   const handleChoosePartner = () => {
     setIsChoosingPartner(true);
@@ -152,49 +147,9 @@ const PlayerOptionsSheet = ({
   };
 
   return (
-    <dialog
-      ref={dialogRef}
-      onClose={onClose}
-      aria-labelledby="player-options-heading"
-      className="mx-0 mt-auto mb-0 w-full max-w-none rounded-t-3xl bg-surface p-5 pb-7 text-ink backdrop:bg-ink/50 md:m-auto md:max-w-md md:rounded-3xl"
-    >
-      <div className="flex flex-col gap-5">
-        <header className="flex items-start justify-between gap-3">
-          <div className="flex min-w-0 flex-col gap-1">
-            <p className="truncate text-sm font-semibold text-muted">
-              {describeSheet()}
-            </p>
-            <h2
-              id="player-options-heading"
-              className="truncate font-display text-2xl font-bold"
-              title={player.name}
-            >
-              {player.name}
-            </h2>
-          </div>
-          <button
-            type="button"
-            aria-label="Close"
-            onClick={onClose}
-            className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-ink"
-          >
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </button>
-        </header>
-        {isChoosingPartner ? renderPartnerChoices() : renderActions()}
-      </div>
-    </dialog>
+    <Sheet label={describeSheet()} title={player.name} onClose={onClose}>
+      {isChoosingPartner ? renderPartnerChoices() : renderActions()}
+    </Sheet>
   );
 };
 

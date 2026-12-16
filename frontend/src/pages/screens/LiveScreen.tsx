@@ -18,13 +18,20 @@ const STARTING_NOW_MS = 2 * 60 * 1000;
 
 const LEADERBOARD_SIZE = 5;
 
+/** More courts than this get smaller cards, so all 12 fit on one screen. */
+const MAX_LARGE_CARDS = 3;
+
 type LiveCourtCardProps = {
   court: Court;
+  isCompact: boolean;
 };
 
-const LiveCourtCard = ({ court }: LiveCourtCardProps) => {
+const LiveCourtCard = ({ court, isCompact }: LiveCourtCardProps) => {
   const elapsed = useElapsed(court.startedAt);
   const isStarting = elapsed < STARTING_NOW_MS;
+  const teamClassName = isCompact
+    ? 'grid grid-cols-2 gap-3'
+    : 'flex flex-col gap-1';
 
   // A team is always the same two names, so the position is a safe key.
   const renderName = (name: string, index: number) => {
@@ -36,17 +43,35 @@ const LiveCourtCard = ({ court }: LiveCourtCardProps) => {
   };
 
   return (
-    <article className="flex min-w-0 flex-col justify-between gap-6 rounded-3xl border border-tv-line bg-tv-card p-6 2xl:p-8">
+    <article
+      className={`flex min-w-0 flex-col justify-between rounded-3xl border border-tv-line bg-tv-card ${
+        isCompact ? 'gap-1 p-3 2xl:gap-2 2xl:p-5' : 'gap-6 p-6 2xl:p-8'
+      }`}
+    >
       <header className="flex items-baseline justify-between gap-3">
-        <h2 className="font-display text-3xl font-bold 2xl:text-5xl">
+        <h2
+          className={`font-display font-bold ${
+            isCompact ? 'text-xl 2xl:text-3xl' : 'text-3xl 2xl:text-5xl'
+          }`}
+        >
           Court {court.courtNumber}
         </h2>
-        <span className="text-xl font-semibold text-tv-muted tabular-nums 2xl:text-3xl">
+        <span
+          className={`font-semibold text-tv-muted tabular-nums ${
+            isCompact ? 'text-base 2xl:text-2xl' : 'text-xl 2xl:text-3xl'
+          }`}
+        >
           {formatElapsed(elapsed)}
         </span>
       </header>
-      <div className="flex flex-col gap-4 text-2xl font-semibold 2xl:text-4xl">
-        <ul aria-label="Team A" className="flex flex-col gap-1">
+      <div
+        className={`flex flex-col font-semibold ${
+          isCompact
+            ? 'gap-1 text-base 2xl:text-2xl'
+            : 'gap-4 text-2xl 2xl:text-4xl'
+        }`}
+      >
+        <ul aria-label="Team A" className={teamClassName}>
           {court.teamA.map(renderName)}
         </ul>
         <span className="flex items-center gap-3 text-sm font-bold tracking-widest text-tv-muted 2xl:text-lg">
@@ -54,12 +79,12 @@ const LiveCourtCard = ({ court }: LiveCourtCardProps) => {
           VS
           <span aria-hidden="true" className="h-px flex-1 bg-tv-line" />
         </span>
-        <ul aria-label="Team B" className="flex flex-col gap-1">
+        <ul aria-label="Team B" className={teamClassName}>
           {court.teamB.map(renderName)}
         </ul>
       </div>
       <p
-        className={`text-base 2xl:text-2xl ${
+        className={`${isCompact ? 'text-sm 2xl:text-lg' : 'text-base 2xl:text-2xl'} ${
           isStarting ? 'font-bold text-ball' : 'text-tv-muted'
         }`}
       >
@@ -75,17 +100,25 @@ const LiveScreen = () => {
   const upNext = getNextGamePlayers(SAMPLE_QUEUE);
   const leaders = rankStandings(SAMPLE_STANDINGS).slice(0, LEADERBOARD_SIZE);
 
+  const isCompact = courts.length > MAX_LARGE_CARDS;
+
   const renderCourt = (court: Court) => {
-    return <LiveCourtCard key={court.courtNumber} court={court} />;
+    return (
+      <LiveCourtCard
+        key={court.courtNumber}
+        court={court}
+        isCompact={isCompact}
+      />
+    );
   };
 
   const renderUpNext = (player: QueuedPlayer, index: number) => {
     return (
-      <li key={player.id} className="flex items-center gap-3 truncate">
+      <li key={player.id} className="flex items-center gap-3">
         <span className="w-6 shrink-0 font-display font-bold text-tv/60">
           {index + 1}
         </span>
-        {player.name}
+        <span className="min-w-0 truncate">{player.name}</span>
       </li>
     );
   };
@@ -125,7 +158,9 @@ const LiveScreen = () => {
       <div className="grid min-h-0 flex-1 grid-cols-4 gap-7 2xl:gap-10">
         <section
           aria-label="Courts"
-          className="col-span-3 grid auto-rows-fr grid-cols-3 gap-5 2xl:gap-8"
+          className={`col-span-3 grid auto-rows-fr 2xl:gap-8 ${
+            isCompact ? 'grid-cols-4 gap-3' : 'grid-cols-3 gap-5'
+          }`}
         >
           {courts.map(renderCourt)}
         </section>

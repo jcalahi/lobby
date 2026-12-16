@@ -41,11 +41,11 @@ const CreateSession = () => {
   };
 
   const handleRemoveCourt = () => {
-    setCourts((count) => Math.max(MIN_COURTS, count - 1));
+    setCourts((count) => count - 1);
   };
 
   const handleAddCourt = () => {
-    setCourts((count) => Math.min(MAX_COURTS, count + 1));
+    setCourts((count) => count + 1);
   };
 
   const handlePlayerNameChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -55,10 +55,8 @@ const CreateSession = () => {
   const handleAddPlayer = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const name = playerName.trim();
-    if (!name) return;
-
-    setPlayers((current) => [...current, { id: crypto.randomUUID(), name }]);
+    const player = { id: crypto.randomUUID(), name: playerName.trim() };
+    setPlayers((current) => [...current, player]);
     setPlayerName('');
   };
 

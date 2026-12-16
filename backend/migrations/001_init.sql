@@ -1,6 +1,5 @@
 -- 001_init.sql: the first version of the Lobby schema.
--- Run it by hand for now:  psql lobby -f migrations/001_init.sql
--- (Milestone 3 will run it automatically when the server starts.)
+-- The server runs it automatically on startup.
 
 -- A venue is a place that runs open play, e.g. "Riverside Pickleball".
 -- One admin password per venue: whoever knows it runs the sessions.
@@ -43,12 +42,9 @@ create table sessions (
   -- How many courts are in use. At least one.
   court_count integer not null check (court_count >= 1),
 
-  -- 'active' while it runs, 'ended' when the admin ends it.
-  status text not null default 'active' check (status in ('active', 'ended')),
-
   started_at timestamptz not null default now(),
 
-  -- Empty (null) while the session is running.
+  -- Null while the session is running. Set when the admin ends it.
   ended_at timestamptz
 );
 
@@ -72,9 +68,6 @@ create table players (
   partner_id bigint references players(id) on delete set null,
   check (partner_id <> id),
 
-  -- When they joined the session. Never changes.ABORT
-  joined_at timestamptz not null default now(),
-
   -- Their place in line: the queue is sorted by this, oldest first.
   -- Reset to now() each time they finish a game, which sends them to the back.
   queued_at timestamptz not null default now(),
@@ -82,7 +75,7 @@ create table players (
   -- True while they take a break. The rotation skips them.
   sitting_out boolean not null default false,
 
-  --  When they went the game. Null while they're still here.
+  -- When they left the session. Null while they're still here.
   left_at timestamptz,
 
   -- No two players with the same name in one session,
@@ -97,7 +90,7 @@ create table games (
   session_id bigint not null references sessions (id) on delete cascade,
 
   -- Courts are numbered 1, 2, 3...
-  -- The database can't compare this to sessions.court_count; Go checks that.
+  -- The database can't compare this to sessions.court_count; Python checks that.
   court_number integer not null check (court_number >= 1),
 
   -- The four players. Each one must be a real row in players.
