@@ -109,7 +109,9 @@ Read the `.sql` files in `migrations/` and run each one once at startup, in orde
 - Read: [pathlib](https://docs.python.org/3/library/pathlib.html), [psycopg: Transactions](https://www.psycopg.org/psycopg3/docs/basic/transactions.html), [Postgres: Transactions](https://www.postgresql.org/docs/current/tutorial-transactions.html).
 - Done when: on an empty database, starting the server creates the tables, and starting it again does nothing.
 
-### ☐ 4. First real endpoints
+### 4. First real endpoints
+
+Issue: [#5](https://github.com/jcalahi/lobby/issues/5)
 
 - `POST /sessions` creates a session.
 - `POST /sessions/{id}/players` adds a player.
@@ -121,7 +123,9 @@ Put the SQL in `lobby/store`, the HTTP in `lobby/api` (one `APIRouter` per file,
 - Read: [FastAPI: Request body](https://fastapi.tiangolo.com/tutorial/body/), [FastAPI: Bigger applications](https://fastapi.tiangolo.com/tutorial/bigger-applications/), [psycopg: Passing parameters](https://www.psycopg.org/psycopg3/docs/basic/params.html), [psycopg: Row factories](https://www.psycopg.org/psycopg3/docs/advanced/rows.html).
 - Done when: with `curl` (or `/docs`) you can create a session, add 8 players and get them back in order. Bad JSON returns 422, an unknown session returns 404.
 
-### ☐ 5. Rotation engine (`lobby/queue.py`)
+### 5. Rotation engine (`lobby/queue.py`)
+
+Issue: [#6](https://github.com/jcalahi/lobby/issues/6)
 
 Plain functions, no database, with parametrized tests in `tests/test_queue.py`:
 
@@ -136,7 +140,9 @@ This is the same logic as `frontend/src/lib/queue.ts`. That file is a useful ref
 - Read: [Python tutorial: Data structures](https://docs.python.org/3/tutorial/datastructures.html), [dataclasses](https://docs.python.org/3/library/dataclasses.html), [pytest: Parametrizing tests](https://docs.pytest.org/en/stable/how-to/parametrize.html).
 - Done when: `uv run pytest` passes, with cases for 0–3 players waiting, a pair at the front, a pair that doesn't fit, and two pairs.
 
-### ☐ 6. End game (the big one)
+### 6. End game (the big one)
+
+Issue: [#7](https://github.com/jcalahi/lobby/issues/7)
 
 `POST /sessions/{id}/games/{game_id}/end` with `{"winner": "A"}`, `"B"` or no result. In **one transaction**:
 
@@ -148,7 +154,9 @@ This is the same logic as `frontend/src/lib/queue.ts`. That file is a useful ref
 - Read: [Explicit locking](https://www.postgresql.org/docs/current/explicit-locking.html), [psycopg: Transactions](https://www.psycopg.org/psycopg3/docs/basic/transactions.html).
 - Done when: ending a game starts the next one right away, and if any step fails nothing changes.
 
-### ☐ 7. Standings and the live snapshot
+### 7. Standings and the live snapshot
+
+Issue: [#8](https://github.com/jcalahi/lobby/issues/8)
 
 - A SQL **view** for standings: games played, wins and losses per player, from `games`. Only count games with a winner, so a game ended without a result isn't a loss.
 - `GET /venues/{slug}/live` returns the courts, the queue (with who's in the next game) and the standings. The player page and both venue screens use this.
@@ -157,7 +165,9 @@ This is the same logic as `frontend/src/lib/queue.ts`. That file is a useful ref
 - Read: [Views](https://www.postgresql.org/docs/current/tutorial-views.html), [Aggregate functions](https://www.postgresql.org/docs/current/tutorial-agg.html), [Pydantic: Models](https://docs.pydantic.dev/latest/concepts/models/).
 - Done when: the snapshot matches what the frontend mocks show (`frontend/src/mocks/sampleData.ts`).
 
-### ☐ 8. Live updates
+### 8. Live updates
+
+Issue: [#9](https://github.com/jcalahi/lobby/issues/9)
 
 `GET /venues/{slug}/stream` sends a new snapshot over Server-Sent Events whenever something changes. After each change, run `NOTIFY session_changed`. The server `LISTEN`s on its own connection and pushes to every open stream.
 
@@ -165,7 +175,9 @@ This is the same logic as `frontend/src/lib/queue.ts`. That file is a useful ref
 - Read: [MDN: Using server-sent events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events), [FastAPI: StreamingResponse](https://fastapi.tiangolo.com/advanced/custom-response/#streamingresponse), [psycopg: Asynchronous notifications](https://www.psycopg.org/psycopg3/docs/advanced/async.html#asynchronous-notifications), [asyncio](https://docs.python.org/3/library/asyncio.html), [NOTIFY](https://www.postgresql.org/docs/current/sql-notify.html).
 - Done when: `curl -N localhost:8080/venues/riverside/stream` prints a new snapshot every time you end a game in another terminal.
 
-### ☐ 9. Admin sign-in
+### 9. Admin sign-in
+
+Issue: [#10](https://github.com/jcalahi/lobby/issues/10)
 
 `POST /admin/login` checks the venue password and sets a cookie. A dependency protects every admin route. Player and screen endpoints stay public.
 
@@ -173,14 +185,16 @@ This is the same logic as `frontend/src/lib/queue.ts`. That file is a useful ref
 - Read: [bcrypt](https://pypi.org/project/bcrypt/), [FastAPI: Dependencies](https://fastapi.tiangolo.com/tutorial/dependencies/), [FastAPI: Response cookies](https://fastapi.tiangolo.com/advanced/response-cookies/), [MDN: Set-Cookie](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie).
 - Done when: admin routes return 401 without the cookie and work with it.
 
-### ☐ 10. Connect the frontend
+### 10. Connect the frontend
+
+Issue: [#12](https://github.com/jcalahi/lobby/issues/12)
 
 Replace `frontend/src/mocks/sampleData.ts` with the API and live stream, then delete the mocks.
 
 ## Open decisions
 
-- **Missing endpoints:** no milestone covers sit out (and coming back), lock/unlock partner, move to front, left the session, or ending a session. Decide where they go before milestone 10.
-- **Team split:** when 4 players start a game, who plays with whom? Queue order (1 & 4 vs 2 & 3), random, or something else? Locked pairs always stay together. Decide before milestone 5.
+- **Missing endpoints:** no milestone covers sit out (and coming back), lock/unlock partner, move to front, left the session, or ending a session. Decide where they go before milestone 10. [#11](https://github.com/jcalahi/lobby/issues/11)
+- **Team split:** when 4 players start a game, who plays with whom? Queue order (1 & 4 vs 2 & 3), random, or something else? Locked pairs always stay together. Decide before milestone 5. [#4](https://github.com/jcalahi/lobby/issues/4)
 
 ## Working with Claude
 
