@@ -2,7 +2,7 @@
 
 Lobby runs open-play sessions for doubles games on shared courts. An admin sets up a session with courts and players, and Lobby keeps a fair queue, tracks who is on which court, and records results. Players and the room can see everything live on their phones and on venue screens.
 
-> **Status:** early development. The backend has its database schema and a health check, but no session API yet. Screens use sample data from [`sampleData.ts`](frontend/src/mocks/sampleData.ts) until the two are connected.
+> **Status:** early development. The backend can create sessions, add players and list the queue, but it can't run games yet. Screens use sample data from [`sampleData.ts`](frontend/src/mocks/sampleData.ts) until the two are connected.
 
 ## Features
 
