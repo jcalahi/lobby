@@ -109,7 +109,7 @@ Read the `.sql` files in `migrations/` and run each one once at startup, in orde
 - Read: [pathlib](https://docs.python.org/3/library/pathlib.html), [psycopg: Transactions](https://www.psycopg.org/psycopg3/docs/basic/transactions.html), [Postgres: Transactions](https://www.postgresql.org/docs/current/tutorial-transactions.html).
 - Done when: on an empty database, starting the server creates the tables, and starting it again does nothing.
 
-### 4. First real endpoints
+### ☑ 4. First real endpoints
 
 Issue: [#5](https://github.com/jcalahi/lobby/issues/5)
 

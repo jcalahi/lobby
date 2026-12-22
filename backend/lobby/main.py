@@ -5,7 +5,7 @@ import psycopg
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 
-from lobby.api import sessions
+from lobby.api import players, sessions
 from lobby.db import pool
 from lobby.migrate import migrate
 
@@ -22,6 +22,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 app.include_router(sessions.router)
+app.include_router(players.router)
 
 
 @app.get("/health")

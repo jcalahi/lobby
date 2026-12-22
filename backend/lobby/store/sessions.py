@@ -27,4 +27,17 @@ async def create_session(
             """,
             (venue_id, name, court_count),
         )
+        session = await cur.fetchone()
+        assert session is not None
+        return session
+
+
+async def get_session(conn: AsyncConnection, session_id: int) -> Session | None:
+    async with conn.cursor(row_factory=class_row(Session)) as cur:
+        await cur.execute(
+            """
+            select id, venue_id, name, court_count, started_at, ended_at from sessions where id = %s
+            """,
+            (session_id,),
+        )
         return await cur.fetchone()
