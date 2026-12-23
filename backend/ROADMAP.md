@@ -9,7 +9,7 @@ The first version was written in Go and is kept under the `go-backend` git tag
 **Stack:** Python 3.14 managed with [uv](https://docs.astral.sh/uv/),
 [FastAPI](https://fastapi.tiangolo.com/) with [Pydantic](https://docs.pydantic.dev/latest/),
 [psycopg 3](https://www.psycopg.org/psycopg3/docs/) with `psycopg_pool`, PostgreSQL via Postgres.app,
-[pytest](https://docs.pytest.org/), [Ruff](https://docs.astral.sh/ruff/) for formatting,
+[Ruff](https://docs.astral.sh/ruff/) for formatting,
 [bcrypt](https://pypi.org/project/bcrypt/). Raw SQL, no ORM. Async (`async def`) throughout.
 
 ## Running it
@@ -17,7 +17,6 @@ The first version was written in Go and is kept under the `go-backend` git tag
 ```sh
 cd backend
 uv run --env-file .env fastapi dev lobby/main.py --port 8080   # server, reloads on save
-uv run pytest                                                  # tests
 uv run ruff format                                             # format every file
 ```
 
@@ -52,8 +51,6 @@ backend/
       games.py
       live.py            # SSE endpoint
       auth.py            # admin sign-in and the "admin only" dependency
-  tests/
-    test_queue.py
 ```
 
 How the pieces depend on each other (arrows point at what gets imported):
@@ -63,7 +60,7 @@ main → api → store → db
         ↘ queue ↙
 ```
 
-- `queue` knows nothing about HTTP or SQL, so it's easy to test.
+- `queue` knows nothing about HTTP or SQL, so you can run it on its own.
 - `store` knows SQL but not HTTP.
 - `api` turns HTTP requests into `store` and `queue` calls.
 
@@ -123,22 +120,22 @@ Put the SQL in `lobby/store`, the HTTP in `lobby/api` (one `APIRouter` per file,
 - Read: [FastAPI: Request body](https://fastapi.tiangolo.com/tutorial/body/), [FastAPI: Bigger applications](https://fastapi.tiangolo.com/tutorial/bigger-applications/), [psycopg: Passing parameters](https://www.psycopg.org/psycopg3/docs/basic/params.html), [psycopg: Row factories](https://www.psycopg.org/psycopg3/docs/advanced/rows.html).
 - Done when: with `curl` (or `/docs`) you can create a session, add 8 players and get them back in order. Bad JSON returns 422, an unknown session returns 404.
 
-### 5. Rotation engine (`lobby/queue.py`)
+### ☑ 5. Rotation engine (`lobby/queue.py`)
 
 Issue: [#6](https://github.com/jcalahi/lobby/issues/6)
 
-Plain functions, no database, with parametrized tests in `tests/test_queue.py`:
+Plain functions, no database:
 
 - Group locked partners into one spot.
 - Pick the next 4 from the front: a pair that doesn't fit is skipped and keeps its place.
-- Split the 4 into two teams: locked pairs always stay together.
+- Split the 4 into two teams at random. Locked pairs always stay together.
 - Sitting-out players are skipped.
 
 This is the same logic as `frontend/src/lib/queue.ts`. That file is a useful reference.
 
-- Learn: `@dataclass`, lists, dicts, `for` loops, list comprehensions, small pure functions, `assert`, `@pytest.mark.parametrize`.
-- Read: [Python tutorial: Data structures](https://docs.python.org/3/tutorial/datastructures.html), [dataclasses](https://docs.python.org/3/library/dataclasses.html), [pytest: Parametrizing tests](https://docs.pytest.org/en/stable/how-to/parametrize.html).
-- Done when: `uv run pytest` passes, with cases for 0–3 players waiting, a pair at the front, a pair that doesn't fit, and two pairs.
+- Learn: `@dataclass`, lists, dicts, `for` loops, list comprehensions, small pure functions, `random.shuffle`.
+- Read: [Python tutorial: Data structures](https://docs.python.org/3/tutorial/datastructures.html), [dataclasses](https://docs.python.org/3/library/dataclasses.html), [random](https://docs.python.org/3/library/random.html).
+- Done when: running the functions with sample players gives the right result for 0–3 players waiting, a pair at the front, a pair that doesn't fit, and two pairs.
 
 ### 6. End game (the big one)
 
@@ -194,7 +191,6 @@ Replace `frontend/src/mocks/sampleData.ts` with the API and live stream, then de
 ## Open decisions
 
 - **Missing endpoints:** no milestone covers sit out (and coming back), lock/unlock partner, move to front, left the session, or ending a session. Decide where they go before milestone 10. [#11](https://github.com/jcalahi/lobby/issues/11)
-- **Team split:** when 4 players start a game, who plays with whom? Queue order (1 & 4 vs 2 & 3), random, or something else? Locked pairs always stay together. Decide before milestone 5. [#4](https://github.com/jcalahi/lobby/issues/4)
 
 ## Working with Claude
 
