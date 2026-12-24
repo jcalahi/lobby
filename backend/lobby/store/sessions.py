@@ -41,3 +41,11 @@ async def get_session(conn: AsyncConnection, session_id: int) -> Session | None:
             (session_id,),
         )
         return await cur.fetchone()
+
+
+async def lock_session(conn: AsyncConnection, session_id: int) -> Session | None:
+    async with conn.cursor(row_factory=class_row(Session)) as cur:
+        await cur.execute(
+            "select * from sessions where id = %s for update", (session_id,)
+        )
+        return await cur.fetchone()

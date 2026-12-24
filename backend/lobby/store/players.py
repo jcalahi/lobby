@@ -51,3 +51,9 @@ async def list_queue(conn: AsyncConnection, session_id: int) -> list[Player]:
             (session_id,),
         )
         return await cur.fetchall()
+
+
+async def requeue_players(conn: AsyncConnection, player_ids: list[int]) -> None:
+    await conn.execute(
+        "update players set queued_at = now() where id = any(%s)", (player_ids,)
+    )

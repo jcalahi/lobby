@@ -137,9 +137,11 @@ This is the same logic as `frontend/src/lib/queue.ts`. That file is a useful ref
 - Read: [Python tutorial: Data structures](https://docs.python.org/3/tutorial/datastructures.html), [dataclasses](https://docs.python.org/3/library/dataclasses.html), [random](https://docs.python.org/3/library/random.html).
 - Done when: running the functions with sample players gives the right result for 0–3 players waiting, a pair at the front, a pair that doesn't fit, and two pairs.
 
-### 6. End game (the big one)
+### ☑ 6. End game (the big one)
 
 Issue: [#7](https://github.com/jcalahi/lobby/issues/7)
+
+`POST /sessions/{id}/games` starts a game on every open court, as long as 4 players can be picked from the queue. The admin uses it to start the first games.
 
 `POST /sessions/{id}/games/{game_id}/end` with `{"winner": "A"}`, `"B"` or no result. In **one transaction**:
 
@@ -149,7 +151,7 @@ Issue: [#7](https://github.com/jcalahi/lobby/issues/7)
 
 - Learn: transactions across several queries, `SELECT ... FOR UPDATE` so two "end game" calls at once can't take the same players, rollback on any exception, `Literal["A", "B"] | None` in a Pydantic model.
 - Read: [Explicit locking](https://www.postgresql.org/docs/current/explicit-locking.html), [psycopg: Transactions](https://www.psycopg.org/psycopg3/docs/basic/transactions.html).
-- Done when: ending a game starts the next one right away, and if any step fails nothing changes.
+- Done when: the first games start on every open court, ending a game starts the next one right away, and if any step fails nothing changes.
 
 ### 7. Standings and the live snapshot
 
