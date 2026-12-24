@@ -1,13 +1,20 @@
+from typing import Literal
+
 from fastapi import APIRouter, HTTPException, status
 from psycopg import AsyncConnection
+from pydantic import BaseModel
 
 from lobby.db import pool
 from lobby.queue import GAME_SIZE, group_into_spots, pick_next_game, split_teams
-from lobby.store.games import Game, create_game, list_busy_courts
-from lobby.store.players import list_queue
-from lobby.store.sessions import get_session
+from lobby.store.games import Game, create_game, end_game, list_busy_courts
+from lobby.store.players import list_queue, requeue_players
+from lobby.store.sessions import lock_session
 
 router = APIRouter()
+
+
+class GameEnd(BaseModel):
+    winner: Literal["A", "B"] | None = None
 
 
 async def start_game(
@@ -26,7 +33,7 @@ async def start_game(
 @router.post("/sessions/{session_id}/games", status_code=status.HTTP_201_CREATED)
 async def post_games(session_id: int) -> list[Game]:
     async with pool.connection() as conn:
-        session = await get_session(conn, session_id)
+        session = await lock_session(conn, session_id)
         if session is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Session not found.")
 
@@ -43,3 +50,21 @@ async def post_games(session_id: int) -> list[Game]:
             games.append(game)
 
         return games
+
+
+@router.post("/sessions/{session_id}/games/{game_id}/end")
+async def post_end_game(session_id: int, game_id: int, body: GameEnd) -> Game | None:
+    async with pool.connection() as conn:
+        await lock_session(conn, session_id)
+        game = await end_game(conn, session_id, game_id, body.winner)
+        if game is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "No running game found.")
+
+        player_ids = [
+            game.team_a_player1_id,
+            game.team_a_player2_id,
+            game.team_b_player1_id,
+            game.team_b_player2_id,
+        ]
+        await requeue_players(conn, player_ids)
+        return await start_game(conn, session_id, game.court_number)

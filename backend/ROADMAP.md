@@ -137,7 +137,7 @@ This is the same logic as `frontend/src/lib/queue.ts`. That file is a useful ref
 - Read: [Python tutorial: Data structures](https://docs.python.org/3/tutorial/datastructures.html), [dataclasses](https://docs.python.org/3/library/dataclasses.html), [random](https://docs.python.org/3/library/random.html).
 - Done when: running the functions with sample players gives the right result for 0–3 players waiting, a pair at the front, a pair that doesn't fit, and two pairs.
 
-### 6. End game (the big one)
+### ☑ 6. End game (the big one)
 
 Issue: [#7](https://github.com/jcalahi/lobby/issues/7)
 

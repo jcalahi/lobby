@@ -48,3 +48,16 @@ async def list_busy_courts(conn: AsyncConnection, session_id: int) -> list[int]:
         (session_id,),
     )
     return [row[0] for row in await cur.fetchall()]
+
+
+async def end_game(
+    conn: AsyncConnection, session_id: int, game_id: int, winner: str | None
+) -> Game | None:
+    async with conn.cursor(row_factory=class_row(Game)) as cur:
+        await cur.execute(
+            """
+            update games set ended_at = now(), winner = %s where id = %s and session_id = %s and ended_at is null returning *
+            """,
+            (winner, game_id, session_id),
+        )
+        return await cur.fetchone()
