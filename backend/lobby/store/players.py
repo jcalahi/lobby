@@ -57,3 +57,76 @@ async def requeue_players(conn: AsyncConnection, player_ids: list[int]) -> None:
     await conn.execute(
         "update players set queued_at = now() where id = any(%s)", (player_ids,)
     )
+
+
+async def get_player(
+    conn: AsyncConnection, session_id: int, player_id: int
+) -> Player | None:
+    async with conn.cursor(row_factory=class_row(Player)) as cur:
+        await cur.execute(
+            """
+            select * from players
+            where id = %s and session_id = %s and left_at is null
+            """,
+            (player_id, session_id),
+        )
+        return await cur.fetchone()
+
+
+# "%s in (id, partner_id)" matches the player and, if they have one, their partner.
+
+
+async def move_to_front(conn: AsyncConnection, player: Player) -> None:
+    await conn.execute(
+        """
+        update players
+        set queued_at = (
+          select min(queued_at) - interval '1 millisecond'
+          from players
+          where session_id = %s
+        )
+        where %s in (id, partner_id)
+        """,
+        (player.session_id, player.id),
+    )
+
+
+async def sit_out(conn: AsyncConnection, player: Player) -> None:
+    await conn.execute(
+        "update players set sitting_out = true where %s in (id, partner_id)",
+        (player.id,),
+    )
+
+
+async def come_back(conn: AsyncConnection, player: Player) -> None:
+    await conn.execute(
+        """
+        update players
+        set sitting_out = false, queued_at = now()
+        where %s in (id, partner_id) and sitting_out
+        """,
+        (player.id,),
+    )
+
+
+async def lock_partners(conn: AsyncConnection, player: Player, partner: Player) -> None:
+    await conn.execute(
+        """
+        update players
+        set partner_id = case when id = %s then %s else %s end
+        where id in (%s, %s)
+        """,
+        (player.id, partner.id, player.id, player.id, partner.id),
+    )
+
+
+async def unlock_partners(conn: AsyncConnection, player: Player) -> None:
+    await conn.execute(
+        "update players set partner_id = null where %s in (id, partner_id)",
+        (player.id,),
+    )
+
+
+async def leave_session(conn: AsyncConnection, player: Player) -> None:
+    await unlock_partners(conn, player)
+    await conn.execute("update players set left_at = now() where id = %s", (player.id,))

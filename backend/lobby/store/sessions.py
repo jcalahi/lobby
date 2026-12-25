@@ -46,7 +46,8 @@ async def get_session(conn: AsyncConnection, session_id: int) -> Session | None:
 async def lock_session(conn: AsyncConnection, session_id: int) -> Session | None:
     async with conn.cursor(row_factory=class_row(Session)) as cur:
         await cur.execute(
-            "select * from sessions where id = %s for update", (session_id,)
+            "select * from sessions where id = %s and ended_at is null for update",
+            (session_id,),
         )
         return await cur.fetchone()
 
@@ -65,3 +66,13 @@ async def get_live_session(conn: AsyncConnection, slug: str) -> Session | None:
             (slug,),
         )
         return await cur.fetchone()
+
+
+async def end_session(conn: AsyncConnection, session_id: int) -> None:
+    await conn.execute(
+        "update games set ended_at = now() where session_id = %s and ended_at is null",
+        (session_id,),
+    )
+    await conn.execute(
+        "update sessions set ended_at = now() where id = %s", (session_id,)
+    )

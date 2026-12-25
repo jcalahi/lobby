@@ -185,7 +185,17 @@ Issue: [#9](https://github.com/jcalahi/lobby/issues/9)
 
 Issue: [#12](https://github.com/jcalahi/lobby/issues/12)
 
-Replace `frontend/src/mocks/sampleData.ts` with the API and live stream, then delete the mocks.
+**Part 1: the missing endpoints.** Each player change applies to both partners of a locked pair, except leaving.
+
+- `POST /sessions/{id}/players/{player_id}/front` moves a player to the front of the queue.
+- `POST /sessions/{id}/players/{player_id}/sit-out` and `/back`. Coming back puts them at the end of the queue.
+- `POST` and `DELETE /sessions/{id}/players/{player_id}/partner` lock and unlock a pair.
+- `POST /sessions/{id}/players/{player_id}/leave` removes a player from the queue and keeps their stats.
+- `POST /sessions/{id}/end` ends the session and any running games, without a result.
+
+**Part 2: the frontend.** Replace `frontend/src/mocks/sampleData.ts` with the API and live stream, then delete the mocks. The stream sends `null` while no session is running.
+
+- Done when: every page shows real data and updates live.
 
 ### 9. Admin sign-in
 
@@ -203,10 +213,6 @@ Comes after milestone 10. **Finish it before the first venue uses Lobby:** until
 - Learn: `uv add bcrypt`, `bcrypt.hashpw` / `bcrypt.checkpw`, `response.set_cookie(...)` (`httponly`, `secure`, `samesite`), FastAPI dependencies with `Depends(...)`.
 - Read: [bcrypt](https://pypi.org/project/bcrypt/), [FastAPI: Dependencies](https://fastapi.tiangolo.com/tutorial/dependencies/), [FastAPI: Response cookies](https://fastapi.tiangolo.com/advanced/response-cookies/), [MDN: Set-Cookie](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie).
 - Done when: admin routes return 401 without the cookie and work with it, one venue's admin can't change another venue's session, and changing the password signs out every device.
-
-## Open decisions
-
-- **Missing endpoints:** no milestone covers sit out (and coming back), lock/unlock partner, move to front, left the session, or ending a session. Decide where they go before milestone 10. [#11](https://github.com/jcalahi/lobby/issues/11)
 
 ## Working with Claude
 
