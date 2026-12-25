@@ -73,7 +73,7 @@ backend/                 FastAPI app and SQL migrations
 frontend/
 ├── public/              Static assets (favicon)
 └── src/
-    ├── components/      Shared UI: CourtCard, QueueList, Leaderboard, AddPlayerForm, sheets, LinkIcon, FullscreenButton
+    ├── components/      Shared UI: CourtCard, QueueList, Leaderboard, AddPlayerForm, PlayerChips, sheets, LinkIcon, FullscreenButton
     ├── lib/             Domain logic, types and API access
     │   ├── api.ts         Sends changes to the backend
     │   ├── courts.ts      Court and team types
