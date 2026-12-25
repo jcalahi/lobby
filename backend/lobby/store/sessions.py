@@ -4,6 +4,9 @@ from datetime import datetime
 from psycopg import AsyncConnection
 from psycopg.rows import class_row
 
+# Same as MAX_COURTS in frontend/src/lib/courts.ts.
+MAX_COURTS = 12
+
 
 @dataclass
 class Session:
@@ -69,9 +72,13 @@ async def get_live_session(conn: AsyncConnection, slug: str) -> Session | None:
 
 
 async def add_court(conn: AsyncConnection, session_id: int) -> None:
+    # Checked here too, because two quick requests can both pass the page's limit.
     await conn.execute(
-        "update sessions set court_count = court_count + 1 where id = %s",
-        (session_id,),
+        """
+        update sessions set court_count = court_count + 1
+        where id = %s and court_count < %s
+        """,
+        (session_id, MAX_COURTS),
     )
 
 

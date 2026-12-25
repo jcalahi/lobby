@@ -119,7 +119,10 @@ const RunSession = () => {
   };
 
   const handleAddCourt = () => {
-    sendChange('POST', '/courts');
+    const isSure = window.confirm(
+      `Add court ${session.courtCount + 1}? You can't remove a court later.`,
+    );
+    if (isSure) sendChange('POST', '/courts');
   };
 
   const handleStartGames = () => {
