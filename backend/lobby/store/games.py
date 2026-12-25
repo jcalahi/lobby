@@ -42,14 +42,6 @@ async def create_game(
         return game
 
 
-async def list_busy_courts(conn: AsyncConnection, session_id: int) -> list[int]:
-    cur = await conn.execute(
-        "select court_number from games where session_id = %s and ended_at is null",
-        (session_id,),
-    )
-    return [row[0] for row in await cur.fetchall()]
-
-
 async def end_game(
     conn: AsyncConnection, session_id: int, game_id: int, winner: str | None
 ) -> Game | None:

@@ -7,7 +7,7 @@ from pydantic import BaseModel
 from lobby.db import pool
 from lobby.events import notify_change
 from lobby.queue import GAME_SIZE, group_into_spots, pick_next_game, split_teams
-from lobby.store.games import Game, create_game, end_game, list_busy_courts
+from lobby.store.games import Game, create_game, end_game, list_running_games
 from lobby.store.players import list_queue, requeue_players
 from lobby.store.sessions import lock_session
 
@@ -38,7 +38,8 @@ async def post_games(session_id: int) -> list[Game]:
         if session is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Session not found.")
 
-        busy_courts = await list_busy_courts(conn, session_id)
+        running_games = await list_running_games(conn, session_id)
+        busy_courts = [game.court_number for game in running_games]
         games: list[Game] = []
 
         for court_number in range(1, session.court_count + 1):
