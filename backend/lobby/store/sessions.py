@@ -49,3 +49,19 @@ async def lock_session(conn: AsyncConnection, session_id: int) -> Session | None
             "select * from sessions where id = %s for update", (session_id,)
         )
         return await cur.fetchone()
+
+
+async def get_live_session(conn: AsyncConnection, slug: str) -> Session | None:
+    async with conn.cursor(row_factory=class_row(Session)) as cur:
+        await cur.execute(
+            """
+            select sessions.*
+            from sessions
+            join venues on venues.id = sessions.venue_id
+            where venues.slug = %s and sessions.ended_at is null
+            order by sessions.started_at desc
+            limit 1
+            """,
+            (slug,),
+        )
+        return await cur.fetchone()
