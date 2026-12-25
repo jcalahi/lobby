@@ -15,6 +15,10 @@ type Spot = QueuedPlayer[];
 
 const GAME_SIZE = 4;
 
+/** Shown when enough players are waiting, but the pairs don't fit in a game. */
+const BLOCKED_BY_PAIRS =
+  'No game can start with these pairs. Add a player or unlock a pair.';
+
 /** Puts locked partners together so each pair takes one spot in line. */
 const groupIntoSpots = (players: QueuedPlayer[]) => {
   const spots: Spot[] = [];
@@ -56,5 +60,5 @@ const countStartingGames = (spots: unknown[][], courts: number) => {
   return courts;
 };
 
-export { countStartingGames, GAME_SIZE, groupIntoSpots };
+export { BLOCKED_BY_PAIRS, countStartingGames, GAME_SIZE, groupIntoSpots };
 export type { QueuedPlayer, Spot };
