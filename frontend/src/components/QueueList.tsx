@@ -1,10 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  groupIntoSpots,
-  markNextGame,
-  type QueuedPlayer,
-  type Spot,
-} from '../lib/queue';
+import { groupIntoSpots, type QueuedPlayer, type Spot } from '../lib/queue';
 
 type QueueListProps = {
   players: QueuedPlayer[];
@@ -37,7 +32,6 @@ const useNow = () => {
 const QueueList = ({ players, onOpenOptions }: QueueListProps) => {
   const now = useNow();
   const spots = groupIntoSpots(players);
-  const isNextGame = markNextGame(spots);
 
   const createOptionsHandler = (player: QueuedPlayer) => () => {
     onOpenOptions?.(player);
@@ -95,7 +89,7 @@ const QueueList = ({ players, onOpenOptions }: QueueListProps) => {
         key={spot[0].id}
         className={`flex gap-3 border-t border-line py-1.5 pl-4 first:border-t-0 ${
           onOpenOptions ? 'pr-1' : 'pr-4'
-        } ${isNextGame[index] ? 'bg-highlight' : 'bg-surface'}`}
+        } ${spot[0].inNextGame ? 'bg-highlight' : 'bg-surface'}`}
       >
         <div className="flex w-6 shrink-0 flex-col">
           <span className="flex h-11 items-center font-display font-bold text-muted tabular-nums">

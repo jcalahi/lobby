@@ -3,11 +3,8 @@ import { CourtCard } from '../../components/CourtCard';
 import { Leaderboard } from '../../components/Leaderboard';
 import { QueueList } from '../../components/QueueList';
 import type { Court } from '../../lib/courts';
-import {
-  SAMPLE_COURTS,
-  SAMPLE_QUEUE,
-  SAMPLE_STANDINGS,
-} from '../../mocks/sampleData';
+import { describeNoSession, useLive } from '../../lib/live';
+import { getWaiting } from '../../lib/queue';
 
 type View = 'courts' | 'leaderboard';
 
@@ -18,10 +15,7 @@ const tabClassName = (isActive: boolean) =>
 
 /** What players see after scanning the venue QR code. Read-only. */
 const PlayerDashboard = () => {
-  const courts = SAMPLE_COURTS;
-  const queue = SAMPLE_QUEUE;
-  const standings = SAMPLE_STANDINGS;
-
+  const live = useLive();
   const [view, setView] = useState<View>('courts');
 
   const handleShowCourts = () => {
@@ -31,6 +25,17 @@ const PlayerDashboard = () => {
   const handleShowLeaderboard = () => {
     setView('leaderboard');
   };
+
+  if (!live) {
+    return (
+      <main className="flex min-h-dvh items-center justify-center p-6 text-center text-muted">
+        <p>{describeNoSession(live)}</p>
+      </main>
+    );
+  }
+
+  const { session, courts, standings } = live;
+  const queue = getWaiting(live.queue);
 
   const renderCourt = (court: Court) => {
     return <CourtCard key={court.courtNumber} {...court} />;
@@ -84,7 +89,7 @@ const PlayerDashboard = () => {
       <header className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           <h1 className="truncate font-display text-xl font-bold lg:text-3xl">
-            Saturday Open Play
+            {session.name}
           </h1>
           <p className="flex items-center gap-1.5 text-sm text-muted">
             <span aria-hidden="true" className="size-2 rounded-full bg-court" />

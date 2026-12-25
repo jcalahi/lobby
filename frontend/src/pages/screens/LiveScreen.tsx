@@ -1,17 +1,13 @@
 import { FullscreenButton } from '../../components/FullscreenButton';
 import type { Court } from '../../lib/courts';
 import { formatElapsed, useElapsed } from '../../lib/elapsed';
+import { describeNoSession, useLive } from '../../lib/live';
 import { getNextGamePlayers, type QueuedPlayer } from '../../lib/queue';
 import {
   formatPercent,
   rankStandings,
   type Standing,
 } from '../../lib/standings';
-import {
-  SAMPLE_COURTS,
-  SAMPLE_QUEUE,
-  SAMPLE_STANDINGS,
-} from '../../mocks/sampleData';
 
 /** A new game shows "Starting now" this long, so its players head to the court. */
 const STARTING_NOW_MS = 2 * 60 * 1000;
@@ -96,9 +92,22 @@ const LiveCourtCard = ({ court, isCompact }: LiveCourtCardProps) => {
 
 /** Venue monitor: courts, who's up next and the leaderboard, for the whole room. */
 const LiveScreen = () => {
-  const courts = SAMPLE_COURTS;
-  const upNext = getNextGamePlayers(SAMPLE_QUEUE);
-  const leaders = rankStandings(SAMPLE_STANDINGS).slice(0, LEADERBOARD_SIZE);
+  const live = useLive();
+
+  if (!live) {
+    return (
+      <main className="flex h-dvh items-center justify-center bg-tv p-10 text-center text-surface">
+        <p className="font-display text-4xl font-bold 2xl:text-6xl">
+          {describeNoSession(live)}
+        </p>
+        <FullscreenButton />
+      </main>
+    );
+  }
+
+  const { session, courts } = live;
+  const upNext = getNextGamePlayers(live.queue);
+  const leaders = rankStandings(live.standings).slice(0, LEADERBOARD_SIZE);
 
   const isCompact = courts.length > MAX_LARGE_CARDS;
 
@@ -125,7 +134,7 @@ const LiveScreen = () => {
 
   const renderLeader = (standing: Standing, index: number) => {
     return (
-      <li key={standing.id} className="flex items-center gap-3">
+      <li key={standing.playerId} className="flex items-center gap-3">
         <span
           className={`w-6 shrink-0 font-display font-bold ${
             index === 0 ? 'text-tv' : 'text-tv/60'
@@ -152,7 +161,7 @@ const LiveScreen = () => {
           LIVE
         </p>
         <h1 className="font-display text-5xl leading-none font-bold tracking-tight 2xl:text-7xl">
-          Saturday Open Play
+          {session.name}
         </h1>
       </header>
       <div className="grid min-h-0 flex-1 grid-cols-4 gap-7 2xl:gap-10">

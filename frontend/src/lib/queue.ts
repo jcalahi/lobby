@@ -1,22 +1,24 @@
 type QueuedPlayer = {
-  id: string;
+  id: number;
   name: string;
   gamesPlayed: number;
   /** When the player joined (or rejoined) the queue, as an ISO string. */
   queuedAt: string;
   /** Set on both players of a locked pair. */
-  partnerId?: string;
+  partnerId: number | null;
+  sittingOut: boolean;
+  inNextGame: boolean;
 };
 
 /** A place in line: one player, or a locked pair. */
 type Spot = QueuedPlayer[];
 
-const NEXT_GAME_SIZE = 4;
+const GAME_SIZE = 4;
 
 /** Puts locked partners together so each pair takes one spot in line. */
 const groupIntoSpots = (players: QueuedPlayer[]) => {
   const spots: Spot[] = [];
-  const placed = new Set<string>();
+  const placed = new Set<number>();
 
   for (const player of players) {
     if (placed.has(player.id)) continue;
@@ -31,27 +33,20 @@ const groupIntoSpots = (players: QueuedPlayer[]) => {
   return spots;
 };
 
-/**
- * Which spots fill the next game, front to back.
- * A pair that doesn't fit is skipped and keeps its place for the game after.
- */
-const markNextGame = (spots: Spot[]) => {
-  let openPlaces = NEXT_GAME_SIZE;
+const getWaiting = (players: QueuedPlayer[]) =>
+  players.filter((player) => !player.sittingOut);
 
-  return spots.map((spot) => {
-    const fits = spot.length <= openPlaces;
-    if (fits) openPlaces -= spot.length;
-    return fits;
-  });
+const getSittingOut = (players: QueuedPlayer[]) =>
+  players.filter((player) => player.sittingOut);
+
+const getNextGamePlayers = (players: QueuedPlayer[]) =>
+  players.filter((player) => player.inNextGame);
+
+export {
+  GAME_SIZE,
+  getNextGamePlayers,
+  getSittingOut,
+  getWaiting,
+  groupIntoSpots,
 };
-
-/** The players who fill the next game, in queue order. */
-const getNextGamePlayers = (players: QueuedPlayer[]) => {
-  const spots = groupIntoSpots(players);
-  const isNextGame = markNextGame(spots);
-
-  return spots.filter((_spot, index) => isNextGame[index]).flat();
-};
-
-export { getNextGamePlayers, groupIntoSpots, markNextGame };
 export type { QueuedPlayer, Spot };

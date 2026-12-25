@@ -1,6 +1,7 @@
 type Team = [string, string];
 
 type Court = {
+  gameId: number;
   courtNumber: number;
   teamA: Team;
   teamB: Team;
