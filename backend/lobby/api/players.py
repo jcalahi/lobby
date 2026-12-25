@@ -1,8 +1,9 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from psycopg import AsyncConnection
-from psycopg.errors import ForeignKeyViolation, UniqueViolation
+from psycopg.errors import UniqueViolation
 from pydantic import BaseModel, Field
 
+from lobby.api.auth import require_session_admin
 from lobby.db import pool
 from lobby.events import notify_change
 from lobby.store.players import (
@@ -11,15 +12,14 @@ from lobby.store.players import (
     create_player,
     get_player,
     leave_session,
-    list_queue,
     lock_partners,
     move_to_front,
     sit_out,
     unlock_partners,
 )
-from lobby.store.sessions import get_session, lock_session
+from lobby.store.sessions import lock_session
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(require_session_admin)])
 
 
 class PlayerCreate(BaseModel):
@@ -36,18 +36,8 @@ async def post_player(session_id: int, body: PlayerCreate) -> Player:
         async with pool.connection() as conn:
             await notify_change(conn)
             return await create_player(conn, session_id, body.name)
-    except ForeignKeyViolation:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Session not found.")
     except UniqueViolation:
         raise HTTPException(status.HTTP_409_CONFLICT, "That name is already taken.")
-
-
-@router.get("/sessions/{session_id}/queue")
-async def get_queue(session_id: int) -> list[Player]:
-    async with pool.connection() as conn:
-        if await get_session(conn, session_id) is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "Session not found.")
-        return await list_queue(conn, session_id)
 
 
 async def lock_player(conn: AsyncConnection, session_id: int, player_id: int) -> Player:
