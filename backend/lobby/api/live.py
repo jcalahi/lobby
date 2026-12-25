@@ -2,7 +2,7 @@ import asyncio
 from collections.abc import AsyncIterator
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, HTTPException, status
 from fastapi.sse import EventSourceResponse
 from pydantic import BaseModel
 
@@ -42,15 +42,14 @@ class Live(BaseModel):
     standings: list[Standing]
 
 
-@router.get("/venues/{slug}/live")
-async def get_live(slug: str) -> Live:
+async def load_live(slug: str) -> Live | None:
     async with pool.connection() as conn:
         # Every query below sees the data as it was at the same moment.
         await conn.execute("set transaction isolation level repeatable read")
 
         session = await get_live_session(conn, slug)
         if session is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "No running session found.")
+            return None
 
         games = await list_running_games(conn, session.id)
         players = await list_queue(conn, session.id)
@@ -86,19 +85,23 @@ async def get_live(slug: str) -> Live:
     return Live(session=session, courts=courts, queue=queue, standings=standings)
 
 
-# Depends(get_live) returns the 404 before the stream starts.
-@router.get(
-    "/venues/{slug}/stream",
-    response_class=EventSourceResponse,
-    dependencies=[Depends(get_live)],
-)
-async def stream_live(slug: str) -> AsyncIterator[Live]:
+@router.get("/venues/{slug}/live")
+async def get_live(slug: str) -> Live:
+    live = await load_live(slug)
+    if live is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No running session found.")
+    return live
+
+
+# Sends null while no session is running, so screens can stay open between sessions.
+@router.get("/venues/{slug}/stream", response_class=EventSourceResponse)
+async def stream_live(slug: str) -> AsyncIterator[Live | None]:
     changed = asyncio.Event()
     streams.add(changed)
     try:
         while True:
             changed.clear()
-            yield await get_live(slug)
+            yield await load_live(slug)
             await changed.wait()
     finally:
         streams.remove(changed)
