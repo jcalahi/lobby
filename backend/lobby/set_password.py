@@ -30,4 +30,5 @@ async def main(slug: str) -> None:
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         sys.exit("Usage: python -m lobby.set_password <venue slug>")
-    asyncio.run(main(sys.argv[1]))
+    # psycopg does not work with the default event loop on Windows.
+    asyncio.run(main(sys.argv[1]), loop_factory=asyncio.SelectorEventLoop)

@@ -12,6 +12,7 @@ type Live = {
 };
 
 const RECONNECT_MS = 3000;
+const KEEP_AWAKE_MS = 5 * 60 * 1000;
 
 const toCamelCase = (key: string) =>
   key.replace(/_(\w)/g, (_match, letter: string) => letter.toUpperCase());
@@ -33,6 +34,7 @@ const renameKeys = (_key: string, value: unknown) => {
  */
 const useLive = () => {
   const [live, setLive] = useState<Live | null>();
+  const isRunning = Boolean(live);
 
   useEffect(() => {
     let stream: EventSource;
@@ -62,6 +64,22 @@ const useLive = () => {
       clearTimeout(timer);
     };
   }, []);
+
+  // The free hosting plan stops the server after 15 minutes without requests,
+  // and an open stream doesn't count as one.
+  useEffect(() => {
+    if (!isRunning) {
+      return;
+    }
+
+    const keepAwake = () => {
+      // The next one tries again, so a failed request doesn't matter.
+      fetch(`/api/venues/${VENUE_SLUG}/live`).catch(() => {});
+    };
+    const timer = setInterval(keepAwake, KEEP_AWAKE_MS);
+
+    return () => clearInterval(timer);
+  }, [isRunning]);
 
   return live;
 };

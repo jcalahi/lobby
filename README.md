@@ -2,7 +2,7 @@
 
 Lobby runs open-play sessions for doubles games on shared courts. An admin sets up a session with courts and players, and Lobby keeps a fair queue, tracks who is on which court, and records results. Players and the room can see everything live on their phones and on venue screens.
 
-> **Status:** early development. You can run a whole session, and every page updates live. Only a signed-in admin can change the session. It supports one venue for now, and it isn't ready to go online yet.
+> **Status:** early development. You can run a whole session, and every page updates live. Only a signed-in admin can change the session. It supports one venue for now. It's set up for hosting on Render, but isn't online yet.
 
 ## Features
 
@@ -28,7 +28,7 @@ Frontend:
 - [qrcode.react](https://github.com/zpao/qrcode.react) for the QR screen
 - [Oxlint](https://oxc.rs) for linting and [Prettier](https://prettier.io) for formatting
 
-Backend: Python with [FastAPI](https://fastapi.tiangolo.com) and PostgreSQL. See the [backend README](backend/README.md) for the full stack and how to run it.
+Backend: Python with [FastAPI](https://fastapi.tiangolo.com) and PostgreSQL. See the [backend README](backend/README.md) for the full stack, how to run it and how to put it online.
 
 ## Getting started
 
@@ -69,6 +69,7 @@ Run these from the `frontend` folder.
 ## Project structure
 
 ```
+render.yaml              Hosting setup for Render
 backend/                 FastAPI app and SQL migrations
 frontend/
 ├── public/              Static assets (favicon)
@@ -92,7 +93,7 @@ frontend/
 
 ## Roadmap
 
-1. Put Lobby online with HTTPS
+1. Put Lobby online with HTTPS: deploy it to Render and check it from a phone
 2. More venues, with routes under the venue's slug (for example `/riverside/admin` and `/riverside`)
 
 ## Contributing
