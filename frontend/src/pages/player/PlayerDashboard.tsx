@@ -87,7 +87,7 @@ const PlayerDashboard = () => {
     <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col gap-5 px-4 py-5 md:py-12 lg:max-w-5xl">
       <header className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="truncate font-display text-xl font-bold lg:text-3xl">
+          <h1 className="break-words font-display text-xl font-bold lg:text-3xl">
             {session.name}
           </h1>
           <p className="flex items-center gap-1.5 text-sm text-muted">
