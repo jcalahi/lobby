@@ -71,6 +71,8 @@ main → api → store → db
 
 ## Milestones
 
+Do milestone 10 before milestone 9. The numbers stay the same so they match the GitHub issues.
+
 ### ☑ 0. Hello server
 
 Build `lobby/main.py` with `GET /health` that returns `{"status": "ok"}`.
@@ -179,21 +181,28 @@ Issue: [#9](https://github.com/jcalahi/lobby/issues/9)
 - Read: [MDN: Using server-sent events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events), [FastAPI: StreamingResponse](https://fastapi.tiangolo.com/advanced/custom-response/#streamingresponse), [psycopg: Asynchronous notifications](https://www.psycopg.org/psycopg3/docs/advanced/async.html#asynchronous-notifications), [asyncio](https://docs.python.org/3/library/asyncio.html), [NOTIFY](https://www.postgresql.org/docs/current/sql-notify.html).
 - Done when: `curl -N localhost:8080/venues/riverside/stream` prints a new snapshot every time you end a game in another terminal.
 
-### 9. Admin sign-in
-
-Issue: [#10](https://github.com/jcalahi/lobby/issues/10)
-
-`POST /admin/login` checks the venue password and sets a cookie. A dependency protects every admin route. Player and screen endpoints stay public.
-
-- Learn: `uv add bcrypt`, `bcrypt.hashpw` / `bcrypt.checkpw`, `response.set_cookie(...)` (`httponly`, `secure`, `samesite`), FastAPI dependencies with `Depends(...)`.
-- Read: [bcrypt](https://pypi.org/project/bcrypt/), [FastAPI: Dependencies](https://fastapi.tiangolo.com/tutorial/dependencies/), [FastAPI: Response cookies](https://fastapi.tiangolo.com/advanced/response-cookies/), [MDN: Set-Cookie](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie).
-- Done when: admin routes return 401 without the cookie and work with it.
-
 ### 10. Connect the frontend
 
 Issue: [#12](https://github.com/jcalahi/lobby/issues/12)
 
 Replace `frontend/src/mocks/sampleData.ts` with the API and live stream, then delete the mocks.
+
+### 9. Admin sign-in
+
+Issue: [#10](https://github.com/jcalahi/lobby/issues/10)
+
+Comes after milestone 10. **Finish it before the first venue uses Lobby:** until then, anyone can use the admin routes.
+
+`POST /admin/login` checks the venue password and sets a cookie. A dependency protects every admin route. Player and screen endpoints stay public.
+
+- Each venue has one shared password, stored only as a bcrypt hash. There are no personal accounts.
+- An admin signs in once per device, and the cookie lasts 30 days.
+- An admin can only change their own venue's sessions.
+- Changing the password signs out every device.
+
+- Learn: `uv add bcrypt`, `bcrypt.hashpw` / `bcrypt.checkpw`, `response.set_cookie(...)` (`httponly`, `secure`, `samesite`), FastAPI dependencies with `Depends(...)`.
+- Read: [bcrypt](https://pypi.org/project/bcrypt/), [FastAPI: Dependencies](https://fastapi.tiangolo.com/tutorial/dependencies/), [FastAPI: Response cookies](https://fastapi.tiangolo.com/advanced/response-cookies/), [MDN: Set-Cookie](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie).
+- Done when: admin routes return 401 without the cookie and work with it, one venue's admin can't change another venue's session, and changing the password signs out every device.
 
 ## Open decisions
 

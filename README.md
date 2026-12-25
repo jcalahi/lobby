@@ -88,9 +88,9 @@ frontend/
 
 ## Roadmap
 
-- Backend API (in progress) to save sessions, players and results
-- Live updates (for example with server-sent events) instead of sample data
-- Venues, with routes under the venue's slug (for example `/riverside/admin` and `/riverside`)
+1. Connect the frontend to the backend API and live updates, instead of sample data
+2. Admin sign-in with one password per venue, before the first venue uses Lobby. Players never sign in
+3. More venues, with routes under the venue's slug (for example `/riverside/admin` and `/riverside`)
 
 ## Contributing
 
