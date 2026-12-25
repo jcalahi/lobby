@@ -28,11 +28,11 @@ Frontend:
 - [qrcode.react](https://github.com/zpao/qrcode.react) for the QR screen
 - [Oxlint](https://oxc.rs) for linting and [Prettier](https://prettier.io) for formatting
 
-Backend: Python with [FastAPI](https://fastapi.tiangolo.com) and PostgreSQL. See the [backend roadmap](backend/ROADMAP.md) for the full stack, how to run it and what's next.
+Backend: Python with [FastAPI](https://fastapi.tiangolo.com) and PostgreSQL. See the [backend README](backend/README.md) for the full stack and how to run it.
 
 ## Getting started
 
-Start the backend first: see [Running it](backend/ROADMAP.md#running-it). The frontend expects it on port 8080, and a venue with the slug `riverside` in the database, with an admin password set.
+Set up and start the backend first: see the [backend README](backend/README.md). The frontend expects it on port 8080, with a venue whose slug is `riverside`.
 
 For the frontend, you need a current LTS release of [Node.js](https://nodejs.org) and npm.
 
@@ -69,7 +69,7 @@ Run these from the `frontend` folder.
 ## Project structure
 
 ```
-backend/                 FastAPI app, SQL migrations and roadmap
+backend/                 FastAPI app and SQL migrations
 frontend/
 ├── public/              Static assets (favicon)
 └── src/

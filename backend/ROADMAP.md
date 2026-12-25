@@ -1,87 +1,11 @@
 # Lobby backend — roadmap
 
-Python + PostgreSQL, written by hand to learn both. One milestone at a time:
-read the brief, build it, check it with the "Done when" step, then ask for a review.
+How the backend was built, one milestone at a time, to learn Python and PostgreSQL. **Every milestone is done.** What's next is in the [GitHub issues](https://github.com/jcalahi/lobby/issues), and [README.md](README.md) explains how to run the backend.
 
 The first version was written in Go and is kept under the `go-backend` git tag
 (`git show go-backend:backend/internal/db/migrate.go`, for example).
 
-**Stack:** Python 3.14 managed with [uv](https://docs.astral.sh/uv/),
-[FastAPI](https://fastapi.tiangolo.com/) with [Pydantic](https://docs.pydantic.dev/latest/),
-[psycopg 3](https://www.psycopg.org/psycopg3/docs/) with `psycopg_pool`, PostgreSQL via Postgres.app,
-[Ruff](https://docs.astral.sh/ruff/) for formatting,
-[bcrypt](https://pypi.org/project/bcrypt/). Raw SQL, no ORM. Async (`async def`) throughout.
-
-## Running it
-
-```sh
-cd backend
-# server, reloads on save
-uv run --env-file .env uvicorn lobby.main:app --reload --port 8080 --timeout-graceful-shutdown 1
-
-# format every file
-uv run ruff format
-```
-
-The timeout closes open live streams when the server stops or reloads. Without it, the server waits for them forever.
-
-`.env` is not committed. It holds:
-
-- `DATABASE_URL=postgres://localhost:5432/lobby`
-- `SECRET_KEY`, which signs the admin cookie. Create one with `printf "\nSECRET_KEY=$(openssl rand -hex 32)\n" >> .env`.
-
-Set a venue's admin password, using its slug. This also signs out every device:
-
-```sh
-uv run --env-file .env python -m lobby.set_password riverside
-```
-
-## Folder structure
-
-Add files and folders when a milestone needs them.
-
-```
-backend/
-  pyproject.toml         # project and dependencies (like go.mod)
-  uv.lock                # exact versions (like go.sum)
-  ROADMAP.md
-  migrations/
-    001_init.sql         # tables, constraints, indexes
-  lobby/                 # the app's package
-    __init__.py
-    main.py              # creates the FastAPI app; on startup opens the pool and runs migrations
-    db.py                # create the connection pool from DATABASE_URL
-    migrate.py           # runs migrations/*.sql in order
-    set_password.py      # command that sets a venue's admin password
-    queue.py             # rotation engine: plain Python, no database, no HTTP
-    store/               # every SQL query lives here, one file per table
-      __init__.py
-      sessions.py
-      players.py
-      games.py
-    api/                 # HTTP: routers, request/response models, auth
-      __init__.py
-      sessions.py
-      players.py
-      games.py
-      live.py            # SSE endpoint
-      auth.py            # admin sign-in and the "admin only" dependency
-```
-
-How the pieces depend on each other (arrows point at what gets imported):
-
-```
-main → api → store → db
-        ↘ queue ↙
-```
-
-- `queue` knows nothing about HTTP or SQL, so you can run it on its own.
-- `store` knows SQL but not HTTP.
-- `api` turns HTTP requests into `store` and `queue` calls.
-
 ## Milestones
-
-Do milestone 10 before milestone 9. The numbers stay the same so they match the GitHub issues.
 
 ### ☑ 0. Hello server
 
@@ -223,11 +147,3 @@ Comes after milestone 10. **Finish it before the first venue uses Lobby:** until
 - Learn: `uv add bcrypt`, `bcrypt.hashpw` / `bcrypt.checkpw`, `response.set_cookie(...)` (`httponly`, `secure`, `samesite`), FastAPI dependencies with `Depends(...)`.
 - Read: [bcrypt](https://pypi.org/project/bcrypt/), [FastAPI: Dependencies](https://fastapi.tiangolo.com/tutorial/dependencies/), [FastAPI: Response cookies](https://fastapi.tiangolo.com/advanced/response-cookies/), [MDN: Set-Cookie](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie).
 - Done when: admin routes return 401 without the cookie and work with it, one venue's admin can't change another venue's session, and changing the password signs out every device.
-
-## Working with Claude
-
-You type every line yourself; Claude supplies it. For each step:
-
-1. Claude gives the exact code to write (Python or SQL) in the chat, and where it goes. Claude doesn't edit the backend code.
-2. You type it in by hand, not copy-paste, and ask about any line as you go.
-3. You run it and check it with the step's "Done when". Claude can check it too.
