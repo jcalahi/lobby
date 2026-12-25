@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Navigate } from 'react-router';
+import { AddPlayerForm } from '../../components/AddPlayerForm';
 import { CourtCard } from '../../components/CourtCard';
 import { EndGameSheet, type Winner } from '../../components/EndGameSheet';
 import { PlayerOptionsSheet } from '../../components/PlayerOptionsSheet';
@@ -28,6 +29,7 @@ const RunSession = () => {
   const [optionsPlayer, setOptionsPlayer] = useState<QueuedPlayer | null>(null);
 
   const [error, setError] = useState('');
+  const addPlayerId = useId();
 
   if (live === undefined) {
     return <p className="p-6 text-center text-muted">Connecting…</p>;
@@ -36,7 +38,9 @@ const RunSession = () => {
   // No session is running, or it was just ended.
   if (live === null) return <Navigate to="/admin" replace />;
 
-  const { session, courts } = live;
+  const { session, courts, standings } = live;
+  // Everyone who joined, including players who left.
+  const takenNames = standings.map((standing) => standing.name);
   const queue = live.queue.filter((player) => !player.sittingOut);
   const sittingOut = live.queue.filter((player) => player.sittingOut);
   const canStartGame =
@@ -69,6 +73,10 @@ const RunSession = () => {
   const endGame = (winner: Winner | null) => {
     sendChange('POST', `/games/${endingCourt?.gameId}/end`, { winner });
     setEndingCourt(null);
+  };
+
+  const handleAddPlayer = (name: string) => {
+    sendChange('POST', '/players', { name });
   };
 
   const handleOpenPlayerOptions = (player: QueuedPlayer) => {
@@ -293,6 +301,17 @@ const RunSession = () => {
             <QueueList
               players={queue}
               onOpenOptions={handleOpenPlayerOptions}
+            />
+            <label
+              htmlFor={addPlayerId}
+              className="text-xs font-bold tracking-wider text-muted uppercase"
+            >
+              Add a player
+            </label>
+            <AddPlayerForm
+              inputId={addPlayerId}
+              takenNames={takenNames}
+              onAdd={handleAddPlayer}
             />
             {sittingOut.length > 0 && (
               <>
