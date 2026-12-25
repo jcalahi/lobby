@@ -10,7 +10,7 @@ type PlayerOptionsSheetProps = {
   partnerChoices: QueuedPlayer[];
   onMoveToFront: () => void;
   onSitOut: () => void;
-  onLockPartner: (partnerId: string) => void;
+  onLockPartner: (partnerId: number) => void;
   onUnlockPartner: () => void;
   onRemove: () => void;
   onClose: () => void;
@@ -56,7 +56,7 @@ const PlayerOptionsSheet = ({
     setIsChoosingPartner(false);
   };
 
-  const createLockHandler = (partnerId: string) => () => {
+  const createLockHandler = (partnerId: number) => () => {
     onLockPartner(partnerId);
   };
 

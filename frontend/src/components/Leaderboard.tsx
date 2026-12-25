@@ -22,7 +22,7 @@ const Leaderboard = ({ standings }: LeaderboardProps) => {
   const renderPodiumCard = (standing: Standing, index: number) => {
     return (
       <li
-        key={standing.id}
+        key={standing.playerId}
         className={`flex min-w-0 flex-col gap-2 rounded-2xl p-3 text-ink ${PODIUM_STYLES[index]}`}
       >
         <span className="font-display text-sm font-bold">#{index + 1}</span>
@@ -50,7 +50,7 @@ const Leaderboard = ({ standings }: LeaderboardProps) => {
     const percent = formatPercent(standing);
 
     return (
-      <tr key={standing.id} className="border-t border-line">
+      <tr key={standing.playerId} className="border-t border-line">
         <td className="h-11 pl-4 font-display font-bold text-muted tabular-nums">
           {index + 1}
         </td>
@@ -79,7 +79,7 @@ const Leaderboard = ({ standings }: LeaderboardProps) => {
     );
   };
 
-  if (standings.length === 0) {
+  if (ranked.length === 0) {
     return (
       <p className="rounded-2xl border border-dashed border-field p-4 text-center text-sm text-muted">
         No games finished yet.
@@ -101,7 +101,7 @@ const Leaderboard = ({ standings }: LeaderboardProps) => {
             id="standings-heading"
             className="text-xs font-bold tracking-wider text-muted uppercase"
           >
-            All players · {standings.length}
+            All players · {ranked.length}
           </h2>
           <span className="text-xs text-muted">By win rate, then games</span>
         </div>

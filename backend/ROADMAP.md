@@ -181,7 +181,7 @@ Issue: [#9](https://github.com/jcalahi/lobby/issues/9)
 - Read: [MDN: Using server-sent events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events), [FastAPI: StreamingResponse](https://fastapi.tiangolo.com/advanced/custom-response/#streamingresponse), [psycopg: Asynchronous notifications](https://www.psycopg.org/psycopg3/docs/advanced/async.html#asynchronous-notifications), [asyncio](https://docs.python.org/3/library/asyncio.html), [NOTIFY](https://www.postgresql.org/docs/current/sql-notify.html).
 - Done when: `curl -N localhost:8080/venues/riverside/stream` prints a new snapshot every time you end a game in another terminal.
 
-### 10. Connect the frontend
+### ☑ 10. Connect the frontend
 
 Issue: [#12](https://github.com/jcalahi/lobby/issues/12)
 

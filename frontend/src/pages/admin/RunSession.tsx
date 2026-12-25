@@ -1,11 +1,13 @@
 import { useState } from 'react';
+import { Navigate } from 'react-router';
 import { CourtCard } from '../../components/CourtCard';
 import { EndGameSheet, type Winner } from '../../components/EndGameSheet';
 import { PlayerOptionsSheet } from '../../components/PlayerOptionsSheet';
 import { QueueList } from '../../components/QueueList';
+import { send } from '../../lib/api';
 import type { Court } from '../../lib/courts';
-import type { QueuedPlayer } from '../../lib/queue';
-import { SAMPLE_COURTS, SAMPLE_QUEUE } from '../../mocks/sampleData';
+import { useLive } from '../../lib/live';
+import { GAME_SIZE, type QueuedPlayer } from '../../lib/queue';
 
 /**
  * Opens a venue screen in its own window, so the admin can drag it to an external monitor.
@@ -17,9 +19,7 @@ const openScreenWindow = (path: string, windowName: string) => {
 };
 
 const RunSession = () => {
-  const courts = SAMPLE_COURTS;
-  const queue = SAMPLE_QUEUE;
-  const playersOnCourt = courts.length * 4;
+  const live = useLive();
 
   // The court whose End game sheet is open, or null when it's closed.
   const [endingCourt, setEndingCourt] = useState<Court | null>(null);
@@ -27,12 +27,49 @@ const RunSession = () => {
   // The queued player whose options sheet is open, or null when it's closed.
   const [optionsPlayer, setOptionsPlayer] = useState<QueuedPlayer | null>(null);
 
+  const [error, setError] = useState('');
+
+  if (live === undefined) {
+    return <p className="p-6 text-center text-muted">Connecting…</p>;
+  }
+
+  // No session is running, or it was just ended.
+  if (live === null) return <Navigate to="/admin" replace />;
+
+  const { session, courts } = live;
+  const queue = live.queue.filter((player) => !player.sittingOut);
+  const sittingOut = live.queue.filter((player) => player.sittingOut);
+  const canStartGame =
+    courts.length < session.courtCount &&
+    queue.filter((player) => player.inNextGame).length === GAME_SIZE;
+
   const optionsPartner = queue.find(
     (player) => player.id === optionsPlayer?.partnerId,
   );
   const partnerChoices = queue.filter(
     (player) => player.id !== optionsPlayer?.id && !player.partnerId,
   );
+
+  /** Sends a change for this session. The live stream then updates the page. */
+  const sendChange = async (method: string, path: string, body?: object) => {
+    setError('');
+
+    try {
+      await send(method, `/sessions/${session.id}${path}`, body);
+    } catch (error) {
+      setError((error as Error).message);
+    }
+  };
+
+  const changePlayer = (method: string, action: string, body?: object) => {
+    sendChange(method, `/players/${optionsPlayer?.id}/${action}`, body);
+    setOptionsPlayer(null);
+  };
+
+  const endGame = (winner: Winner | null) => {
+    sendChange('POST', `/games/${endingCourt?.gameId}/end`, { winner });
+    setEndingCourt(null);
+  };
 
   const handleOpenPlayerOptions = (player: QueuedPlayer) => {
     setOptionsPlayer(player);
@@ -43,33 +80,38 @@ const RunSession = () => {
   };
 
   const handleMoveToFront = () => {
-    // TODO: send to the API
-    console.log('Move to front', optionsPlayer?.name);
-    setOptionsPlayer(null);
+    changePlayer('POST', 'front');
   };
 
   const handleSitOut = () => {
-    // TODO: send to the API
-    console.log('Sit out', optionsPlayer?.name);
-    setOptionsPlayer(null);
+    changePlayer('POST', 'sit-out');
   };
 
-  const handleLockPartner = (partnerId: string) => {
-    // TODO: send to the API
-    console.log('Lock', optionsPlayer?.name, 'with', partnerId);
-    setOptionsPlayer(null);
+  const handleLockPartner = (partnerId: number) => {
+    changePlayer('POST', 'partner', { partner_id: partnerId });
   };
 
   const handleUnlockPartner = () => {
-    // TODO: send to the API
-    console.log('Unlock', optionsPlayer?.name);
-    setOptionsPlayer(null);
+    changePlayer('DELETE', 'partner');
   };
 
   const handleRemovePlayer = () => {
-    // TODO: send to the API
-    console.log('Left the session', optionsPlayer?.name);
-    setOptionsPlayer(null);
+    changePlayer('POST', 'leave');
+  };
+
+  const createComeBackHandler = (player: QueuedPlayer) => () => {
+    sendChange('POST', `/players/${player.id}/back`);
+  };
+
+  const handleStartGames = () => {
+    sendChange('POST', '/games');
+  };
+
+  const handleEndSession = () => {
+    const isSure = window.confirm(
+      'End this session? Games in play end without a result.',
+    );
+    if (isSure) sendChange('POST', '/end');
   };
 
   const handleOpenQrScreen = () => {
@@ -89,15 +131,11 @@ const RunSession = () => {
   };
 
   const handleSaveResult = (winner: Winner) => {
-    // TODO: send the result to the API
-    console.log('Court', endingCourt?.courtNumber, 'won by team', winner);
-    setEndingCourt(null);
+    endGame(winner);
   };
 
   const handleEndWithoutResult = () => {
-    // TODO: tell the API the game ended with no result
-    console.log('Court', endingCourt?.courtNumber, 'ended without a result');
-    setEndingCourt(null);
+    endGame(null);
   };
 
   const renderCourt = (court: Court) => {
@@ -110,17 +148,41 @@ const RunSession = () => {
     );
   };
 
+  const renderSittingOut = (player: QueuedPlayer) => {
+    return (
+      <li
+        key={player.id}
+        className="flex min-h-14 items-center gap-3 border-t border-line bg-surface pr-1 pl-4 first:border-t-0"
+      >
+        <span
+          className="min-w-0 flex-1 truncate font-semibold"
+          title={player.name}
+        >
+          {player.name}
+        </span>
+        <button
+          type="button"
+          onClick={createComeBackHandler(player)}
+          className="h-11 shrink-0 cursor-pointer rounded-xl px-3 text-sm font-semibold"
+        >
+          Come back
+        </button>
+      </li>
+    );
+  };
+
   return (
     <>
       <header className="border-b border-line bg-surface">
         <div className="mx-auto flex w-full max-w-xl items-center justify-between gap-3 px-4 py-3 lg:max-w-5xl">
           <div className="flex min-w-0 flex-col">
             <h1 className="truncate font-display text-xl font-bold lg:text-2xl">
-              Saturday Open Play
+              {session.name}
             </h1>
             <p className="text-sm text-muted">
-              {courts.length} courts · {playersOnCourt} playing · {queue.length}{' '}
-              waiting
+              {session.courtCount}{' '}
+              {session.courtCount === 1 ? 'court' : 'courts'} ·{' '}
+              {courts.length * GAME_SIZE} playing · {queue.length} waiting
             </p>
           </div>
           {/* Opens the venue screens in their own windows. Icons only on small screens. */}
@@ -177,6 +239,14 @@ const RunSession = () => {
         </div>
       </header>
       <main className="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 py-6 md:py-8 lg:max-w-5xl">
+        {error && (
+          <p
+            role="alert"
+            className="rounded-2xl border border-ink bg-surface p-4 text-sm font-semibold"
+          >
+            {error}
+          </p>
+        )}
         {/* Phone/tablet: courts then queue. Desktop: courts (2/3) beside queue (1/3). */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <section
@@ -192,6 +262,20 @@ const RunSession = () => {
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {courts.map(renderCourt)}
             </div>
+            {courts.length === 0 && (
+              <p className="rounded-2xl border border-dashed border-field p-4 text-center text-sm text-muted">
+                No games in play right now.
+              </p>
+            )}
+            {canStartGame && (
+              <button
+                type="button"
+                onClick={handleStartGames}
+                className="h-14 cursor-pointer rounded-2xl bg-ball font-display text-lg font-bold"
+              >
+                Start next game
+              </button>
+            )}
           </section>
           <section
             aria-labelledby="queue-heading"
@@ -210,8 +294,25 @@ const RunSession = () => {
               players={queue}
               onOpenOptions={handleOpenPlayerOptions}
             />
+            {sittingOut.length > 0 && (
+              <>
+                <h2 className="text-xs font-bold tracking-wider text-muted uppercase">
+                  Sitting out · {sittingOut.length}
+                </h2>
+                <ul className="overflow-hidden rounded-2xl border border-line">
+                  {sittingOut.map(renderSittingOut)}
+                </ul>
+              </>
+            )}
           </section>
         </div>
+        <button
+          type="button"
+          onClick={handleEndSession}
+          className="h-11 cursor-pointer self-center rounded-xl px-4 text-sm font-semibold text-muted"
+        >
+          End session
+        </button>
         {endingCourt && (
           <EndGameSheet
             courtNumber={endingCourt.courtNumber}

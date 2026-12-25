@@ -2,7 +2,7 @@
 
 Lobby runs open-play sessions for doubles games on shared courts. An admin sets up a session with courts and players, and Lobby keeps a fair queue, tracks who is on which court, and records results. Players and the room can see everything live on their phones and on venue screens.
 
-> **Status:** early development. The backend can create sessions, add players, start and end games, and stream live updates with standings. It has no admin sign-in yet. Screens use sample data from [`sampleData.ts`](frontend/src/mocks/sampleData.ts) until the two are connected.
+> **Status:** early development. You can run a whole session, and every page updates live. There is no admin sign-in yet, so anyone who can open the site can change the session. It supports one venue for now.
 
 ## Features
 
@@ -32,7 +32,9 @@ Backend: Python with [FastAPI](https://fastapi.tiangolo.com) and PostgreSQL. See
 
 ## Getting started
 
-You need a current LTS release of [Node.js](https://nodejs.org) and npm.
+Start the backend first: see [Running it](backend/ROADMAP.md#running-it). The frontend expects it on port 8080, and a venue with id 1 and the slug `riverside` in the database.
+
+For the frontend, you need a current LTS release of [Node.js](https://nodejs.org) and npm.
 
 ```bash
 cd frontend
@@ -72,12 +74,14 @@ frontend/
 ├── public/              Static assets (favicon)
 └── src/
     ├── components/      Shared UI: CourtCard, QueueList, Leaderboard, sheets, FullscreenButton
-    ├── lib/             Domain logic and types
+    ├── lib/             Domain logic, types and API access
+    │   ├── api.ts         Sends changes to the backend
     │   ├── courts.ts      Court and team types
     │   ├── elapsed.ts     Game timer hook and mm:ss formatting
-    │   ├── queue.ts       Queue order, locked pairs and picking the next game
-    │   └── standings.ts   Win rates and leaderboard ranking
-    ├── mocks/           Sample data used until the API exists
+    │   ├── live.ts        The running session, updated live from the stream
+    │   ├── queue.ts       Queue types and locked pairs
+    │   ├── standings.ts   Win rates and leaderboard ranking
+    │   └── venue.ts       The venue this app is for
     ├── pages/
     │   ├── admin/         CreateSession, RunSession
     │   ├── player/        PlayerDashboard
@@ -88,9 +92,8 @@ frontend/
 
 ## Roadmap
 
-1. Connect the frontend to the backend API and live updates, instead of sample data
-2. Admin sign-in with one password per venue, before the first venue uses Lobby. Players never sign in
-3. More venues, with routes under the venue's slug (for example `/riverside/admin` and `/riverside`)
+1. Admin sign-in with one password per venue, before the first venue uses Lobby. Players never sign in
+2. More venues, with routes under the venue's slug (for example `/riverside/admin` and `/riverside`)
 
 ## Contributing
 
