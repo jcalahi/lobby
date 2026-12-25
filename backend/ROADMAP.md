@@ -153,7 +153,7 @@ Issue: [#7](https://github.com/jcalahi/lobby/issues/7)
 - Read: [Explicit locking](https://www.postgresql.org/docs/current/explicit-locking.html), [psycopg: Transactions](https://www.psycopg.org/psycopg3/docs/basic/transactions.html).
 - Done when: the first games start on every open court, ending a game starts the next one right away, and if any step fails nothing changes.
 
-### 7. Standings and the live snapshot
+### ☑ 7. Standings and the live snapshot
 
 Issue: [#8](https://github.com/jcalahi/lobby/issues/8)
 

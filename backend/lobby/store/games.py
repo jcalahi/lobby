@@ -61,3 +61,16 @@ async def end_game(
             (winner, game_id, session_id),
         )
         return await cur.fetchone()
+
+
+async def list_running_games(conn: AsyncConnection, session_id: int) -> list[Game]:
+    async with conn.cursor(row_factory=class_row(Game)) as cur:
+        await cur.execute(
+            """
+            select * from games
+            where session_id = %s and ended_at is null
+            order by court_number
+            """,
+            (session_id,),
+        )
+        return await cur.fetchall()
