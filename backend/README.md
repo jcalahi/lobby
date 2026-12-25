@@ -55,8 +55,8 @@ If you build the frontend first, this server also serves the pages, as it does o
 [render.yaml](../render.yaml) sets up [Render](https://render.com) with one app, which serves the pages and the API over HTTPS, and one database. Both use the free plan.
 
 1. In the Render dashboard, create a Blueprint from this repository. Render then deploys each change to `main`.
-2. Copy the database's **External Database URL** from the dashboard. Treat it like a password.
-3. The database only accepts connections from the app. In its **Networking** settings in the dashboard, allow your own IP address for the next step.
+2. The database only accepts connections from the app. In its **Networking** settings in the dashboard, allow your own IP address, with `/32` at the end, for step 4.
+3. Copy the **External Database URL** from the database's **Connect** menu. It only shows once an IP address is allowed. Treat it like a password. The internal URL doesn't work from your computer.
 4. From `backend` on your own computer, add the venue and set its admin password. In PowerShell, use `$env:DATABASE_URL = "..."` for the first line:
 
    ```sh
