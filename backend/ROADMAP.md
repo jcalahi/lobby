@@ -16,9 +16,14 @@ The first version was written in Go and is kept under the `go-backend` git tag
 
 ```sh
 cd backend
-uv run --env-file .env fastapi dev lobby/main.py --port 8080   # server, reloads on save
-uv run ruff format                                             # format every file
+# server, reloads on save
+uv run --env-file .env uvicorn lobby.main:app --reload --port 8080 --timeout-graceful-shutdown 1
+
+# format every file
+uv run ruff format
 ```
+
+The timeout closes open live streams when the server stops or reloads. Without it, the server waits for them forever.
 
 `.env` holds `DATABASE_URL=postgres://localhost:5432/lobby` and is not committed.
 
@@ -164,7 +169,7 @@ Issue: [#8](https://github.com/jcalahi/lobby/issues/8)
 - Read: [Views](https://www.postgresql.org/docs/current/tutorial-views.html), [Aggregate functions](https://www.postgresql.org/docs/current/tutorial-agg.html), [Pydantic: Models](https://docs.pydantic.dev/latest/concepts/models/).
 - Done when: the snapshot matches what the frontend mocks show (`frontend/src/mocks/sampleData.ts`).
 
-### 8. Live updates
+### ☑ 8. Live updates
 
 Issue: [#9](https://github.com/jcalahi/lobby/issues/9)
 

@@ -3,6 +3,7 @@ from psycopg.errors import ForeignKeyViolation
 from pydantic import BaseModel, Field
 
 from lobby.db import pool
+from lobby.events import notify_change
 from lobby.store.players import Player, create_player, list_queue
 from lobby.store.sessions import get_session
 
@@ -17,6 +18,7 @@ class PlayerCreate(BaseModel):
 async def post_player(session_id: int, body: PlayerCreate) -> Player:
     try:
         async with pool.connection() as conn:
+            await notify_change(conn)
             return await create_player(conn, session_id, body.name)
     except ForeignKeyViolation:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Session not found.")
