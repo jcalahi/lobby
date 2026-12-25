@@ -4,18 +4,25 @@ import { AddPlayerForm } from '../../components/AddPlayerForm';
 import { PlayerChips } from '../../components/PlayerChips';
 import { send } from '../../lib/api';
 import { useLive } from '../../lib/live';
-import { GAME_SIZE } from '../../lib/queue';
+import { countStartingGames, GAME_SIZE } from '../../lib/queue';
 
 const MIN_COURTS = 1;
 const MAX_COURTS = 12;
 
 /** e.g. "1 of 2 courts can start · 4 playing, 2 waiting" */
-const describeFirstRound = (courts: number, playerCount: number) => {
+const describeFirstRound = (
+  courts: number,
+  playerCount: number,
+  games: number,
+) => {
   if (playerCount < GAME_SIZE) {
     return `Add at least ${GAME_SIZE} players to start a game.`;
   }
 
-  const games = Math.min(courts, Math.floor(playerCount / GAME_SIZE));
+  if (games === 0) {
+    return 'No game can start with these pairs. Add a player or unlock a pair.';
+  }
+
   const playing = games * GAME_SIZE;
   const waiting = playerCount - playing;
   const courtLabel = courts === 1 ? 'court' : 'courts';
@@ -27,6 +34,8 @@ const CreateSession = () => {
   const [sessionName, setSessionName] = useState('');
   const [courts, setCourts] = useState(1);
   const [players, setPlayers] = useState<string[]>([]);
+  /** Locked partners, each in the order they were added. */
+  const [pairs, setPairs] = useState<string[][]>([]);
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState('');
 
@@ -36,8 +45,14 @@ const CreateSession = () => {
 
   const live = useLive();
 
-  const canCreate =
-    sessionName.trim() !== '' && players.length >= GAME_SIZE && !isCreating;
+  // A pair takes the place of the partner who was added first.
+  const spots = players.flatMap((name) => {
+    const pair = pairs.find((partners) => partners.includes(name));
+    if (!pair) return [[name]];
+    return pair[0] === name ? [pair] : [];
+  });
+  const games = countStartingGames(spots, courts);
+  const canCreate = sessionName.trim() !== '' && games > 0 && !isCreating;
 
   const handleSessionNameChange = (e: ChangeEvent<HTMLInputElement>) => {
     setSessionName(e.target.value);
@@ -55,7 +70,19 @@ const CreateSession = () => {
     setPlayers((current) => [...current, name]);
   };
 
+  const handleLock = (name: string, partner: string) => {
+    const pair = players.filter(
+      (player) => player === name || player === partner,
+    );
+    setPairs((current) => [...current, pair]);
+  };
+
+  const handleUnlock = (name: string) => {
+    setPairs((current) => current.filter((pair) => !pair.includes(name)));
+  };
+
   const handleRemovePlayer = (name: string) => {
+    handleUnlock(name);
     setPlayers((current) => current.filter((player) => player !== name));
   };
 
@@ -71,8 +98,22 @@ const CreateSession = () => {
       const session: { id: number } = await response.json();
 
       // One at a time, so they queue in the order they were added.
+      const ids = new Map<string, number>();
       for (const name of players) {
-        await send('POST', `/sessions/${session.id}/players`, { name });
+        const response = await send('POST', `/sessions/${session.id}/players`, {
+          name,
+        });
+        const player: { id: number } = await response.json();
+        ids.set(name, player.id);
+      }
+
+      // Before the games start, so partners are on the same team from the first one.
+      for (const [first, second] of pairs) {
+        await send(
+          'POST',
+          `/sessions/${session.id}/players/${ids.get(first)}/partner`,
+          { partner_id: ids.get(second) },
+        );
       }
 
       await send('POST', `/sessions/${session.id}/games`);
@@ -164,13 +205,18 @@ const CreateSession = () => {
             onAdd={handleAddPlayer}
           />
           {players.length > 0 && (
-            <PlayerChips names={players} onRemove={handleRemovePlayer} />
+            <PlayerChips
+              spots={spots}
+              onLock={handleLock}
+              onUnlock={handleUnlock}
+              onRemove={handleRemovePlayer}
+            />
           )}
         </section>
         {/* Summary + button: last on phone/tablet, under the settings card on desktop */}
         <div className="flex flex-col gap-3 lg:col-span-2 lg:col-start-1 lg:row-start-2 lg:self-start">
           <p aria-live="polite" className="text-sm text-muted">
-            {describeFirstRound(courts, players.length)}
+            {describeFirstRound(courts, players.length, games)}
           </p>
           {error && (
             <p role="alert" className="text-sm font-semibold">

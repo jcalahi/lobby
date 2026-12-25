@@ -6,10 +6,10 @@ Lobby runs open-play sessions for doubles games on shared courts. An admin sets 
 
 ## Features
 
-- **Session setup:** name the session, pick 1–12 courts and add players. Lobby shows how many courts can start right away.
+- **Session setup:** name the session, pick 1–12 courts, add players and lock pairs. Lobby shows how many courts can start right away.
 - **Run the session:** see every court with its teams and a running game timer. End a game, pick the winning team and send everyone back into the queue.
 - **Fair queue:** players wait in the order they joined. The next four players fill the next open court.
-  - **Locked pairs:** two players can lock together so they always play as partners. A pair takes one place in line. If a pair doesn't fit in the next game, it keeps its place for the game after.
+  - **Locked pairs:** two players can lock together so they always play as partners. A pair takes one place in line. If a pair doesn't fit in the next game, it keeps its place for the game after. You can't create a session if its pairs leave no game to start.
   - **Player options:** move a player to the front, sit them out, lock or unlock a partner, or mark that they left.
 - **Leaderboard:** standings ranked by win rate, then games played, then name.
 - **Player dashboard:** a read-only view that players open by scanning a QR code.

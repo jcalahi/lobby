@@ -33,5 +33,28 @@ const groupIntoSpots = (players: QueuedPlayer[]) => {
   return spots;
 };
 
-export { GAME_SIZE, groupIntoSpots };
+/**
+ * How many courts can start with these places in line.
+ * Follows pick_next_game in backend/lobby/queue.py: a pair that doesn't fit waits for the next game.
+ */
+const countStartingGames = (spots: unknown[][], courts: number) => {
+  let waiting = spots;
+
+  for (let games = 0; games < courts; games++) {
+    const skipped: unknown[][] = [];
+    let openPlaces = GAME_SIZE;
+
+    for (const spot of waiting) {
+      if (spot.length <= openPlaces) openPlaces -= spot.length;
+      else skipped.push(spot);
+    }
+
+    if (openPlaces > 0) return games;
+    waiting = skipped;
+  }
+
+  return courts;
+};
+
+export { countStartingGames, GAME_SIZE, groupIntoSpots };
 export type { QueuedPlayer, Spot };
