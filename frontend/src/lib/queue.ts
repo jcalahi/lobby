@@ -33,20 +33,5 @@ const groupIntoSpots = (players: QueuedPlayer[]) => {
   return spots;
 };
 
-const getWaiting = (players: QueuedPlayer[]) =>
-  players.filter((player) => !player.sittingOut);
-
-const getSittingOut = (players: QueuedPlayer[]) =>
-  players.filter((player) => player.sittingOut);
-
-const getNextGamePlayers = (players: QueuedPlayer[]) =>
-  players.filter((player) => player.inNextGame);
-
-export {
-  GAME_SIZE,
-  getNextGamePlayers,
-  getSittingOut,
-  getWaiting,
-  groupIntoSpots,
-};
+export { GAME_SIZE, groupIntoSpots };
 export type { QueuedPlayer, Spot };

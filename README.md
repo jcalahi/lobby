@@ -79,7 +79,7 @@ frontend/
     │   ├── courts.ts      Court and team types
     │   ├── elapsed.ts     Game timer hook and mm:ss formatting
     │   ├── live.ts        The running session, updated live from the stream
-    │   ├── queue.ts       Queue types, locked pairs and who's waiting or sitting out
+    │   ├── queue.ts       Queue types and locked pairs
     │   ├── standings.ts   Win rates and leaderboard ranking
     │   └── venue.ts       The venue this app is for
     ├── pages/

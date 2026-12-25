@@ -2,7 +2,7 @@ import { FullscreenButton } from '../../components/FullscreenButton';
 import type { Court } from '../../lib/courts';
 import { formatElapsed, useElapsed } from '../../lib/elapsed';
 import { describeNoSession, useLive } from '../../lib/live';
-import { getNextGamePlayers, type QueuedPlayer } from '../../lib/queue';
+import type { QueuedPlayer } from '../../lib/queue';
 import {
   formatPercent,
   rankStandings,
@@ -106,7 +106,7 @@ const LiveScreen = () => {
   }
 
   const { session, courts } = live;
-  const upNext = getNextGamePlayers(live.queue);
+  const upNext = live.queue.filter((player) => player.inNextGame);
   const leaders = rankStandings(live.standings).slice(0, LEADERBOARD_SIZE);
 
   const isCompact = courts.length > MAX_LARGE_CARDS;

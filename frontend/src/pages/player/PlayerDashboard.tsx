@@ -4,7 +4,6 @@ import { Leaderboard } from '../../components/Leaderboard';
 import { QueueList } from '../../components/QueueList';
 import type { Court } from '../../lib/courts';
 import { describeNoSession, useLive } from '../../lib/live';
-import { getWaiting } from '../../lib/queue';
 
 type View = 'courts' | 'leaderboard';
 
@@ -35,7 +34,7 @@ const PlayerDashboard = () => {
   }
 
   const { session, courts, standings } = live;
-  const queue = getWaiting(live.queue);
+  const queue = live.queue.filter((player) => !player.sittingOut);
 
   const renderCourt = (court: Court) => {
     return <CourtCard key={court.courtNumber} {...court} />;

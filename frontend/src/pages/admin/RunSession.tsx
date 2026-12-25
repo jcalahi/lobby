@@ -7,13 +7,7 @@ import { QueueList } from '../../components/QueueList';
 import { send } from '../../lib/api';
 import type { Court } from '../../lib/courts';
 import { useLive } from '../../lib/live';
-import {
-  GAME_SIZE,
-  getNextGamePlayers,
-  getSittingOut,
-  getWaiting,
-  type QueuedPlayer,
-} from '../../lib/queue';
+import { GAME_SIZE, type QueuedPlayer } from '../../lib/queue';
 
 /**
  * Opens a venue screen in its own window, so the admin can drag it to an external monitor.
@@ -43,11 +37,11 @@ const RunSession = () => {
   if (live === null) return <Navigate to="/admin" replace />;
 
   const { session, courts } = live;
-  const queue = getWaiting(live.queue);
-  const sittingOut = getSittingOut(live.queue);
+  const queue = live.queue.filter((player) => !player.sittingOut);
+  const sittingOut = live.queue.filter((player) => player.sittingOut);
   const canStartGame =
     courts.length < session.courtCount &&
-    getNextGamePlayers(queue).length === GAME_SIZE;
+    queue.filter((player) => player.inNextGame).length === GAME_SIZE;
 
   const optionsPartner = queue.find(
     (player) => player.id === optionsPlayer?.partnerId,
