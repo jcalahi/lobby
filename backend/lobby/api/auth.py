@@ -2,6 +2,7 @@ import asyncio
 import hmac
 import os
 import time
+from ipaddress import IPv6Address, ip_address, ip_network
 from typing import Annotated
 
 import bcrypt
@@ -17,6 +18,8 @@ COOKIE_NAME = "lobby_admin"
 COOKIE_SECONDS = 30 * 24 * 60 * 60
 MAX_ATTEMPTS = 5
 ATTEMPT_SECONDS = 60
+# Render sets this variable on everything it runs.
+ON_RENDER = "RENDER" in os.environ
 
 # When each network address recently tried to sign in. Cleared by the right password.
 # Counted per address, so someone guessing can't lock out an admin who is elsewhere.
@@ -71,8 +74,25 @@ async def require_session_admin(session_id: int, venue: Admin) -> None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Session not found.")
 
 
+def get_network_address(request: Request) -> str:
+    address = request.client.host
+    if ON_RENDER:
+        # Cloudflare sets this header. Unlike X-Forwarded-For, visitors can't fake it.
+        address = request.headers.get("cf-connecting-ip", address)
+
+    # One IPv6 visitor usually has a whole /64 of addresses, so it counts as one.
+    if isinstance(ip_address(address), IPv6Address):
+        return str(ip_network((address, 64), strict=False))
+    return address
+
+
 def count_attempt(address: str) -> None:
     now = time.monotonic()
+    # Forget addresses whose last attempt is too old to count.
+    for other, times in list(attempts.items()):
+        if now - times[-1] >= ATTEMPT_SECONDS:
+            del attempts[other]
+
     recent = [at for at in attempts.get(address, []) if now - at < ATTEMPT_SECONDS]
     if len(recent) >= MAX_ATTEMPTS:
         raise HTTPException(
@@ -85,7 +105,7 @@ def count_attempt(address: str) -> None:
 @router.post("/admin/login", status_code=status.HTTP_204_NO_CONTENT)
 async def post_login(body: Login, request: Request, response: Response) -> None:
     # Counted before checking the password, so guesses sent all at once count too.
-    address = request.client.host
+    address = get_network_address(request)
     count_attempt(address)
 
     async with pool.connection() as conn:

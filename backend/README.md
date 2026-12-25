@@ -31,7 +31,7 @@ You need [uv](https://docs.astral.sh/uv/) and a running PostgreSQL, for example 
 
    Run the second command again to change the password. That also signs out every device.
 
-   After 5 wrong passwords within a minute, sign-in is blocked for that network address for up to a minute.
+   After 5 wrong passwords within a minute, sign-in is blocked for that network address for up to a minute. IPv6 addresses in the same /64 count as one.
 
 ## Running it
 
@@ -46,7 +46,33 @@ uv run ruff format
 
 The timeout closes open live streams when the server stops or reloads. Without it, the server waits for them forever.
 
-The endpoints are listed at <http://localhost:8080/docs>.
+The endpoints are listed at <http://localhost:8080/docs>. They all start with `/api`, except `/health`.
+
+If you build the frontend first, this server also serves the pages, as it does online.
+
+## Putting it online
+
+[render.yaml](../render.yaml) sets up [Render](https://render.com) with one app, which serves the pages and the API over HTTPS, and one database. Both use the free plan.
+
+1. In the Render dashboard, create a Blueprint from this repository. Render then deploys each change to `main`.
+2. Copy the database's **External Database URL** from the dashboard. Treat it like a password.
+3. The database only accepts connections from the app. In its **Networking** settings in the dashboard, allow your own IP address for the next step.
+4. From `backend` on your own computer, add the venue and set its admin password. In PowerShell, use `$env:DATABASE_URL = "..."` for the first line:
+
+   ```sh
+   export DATABASE_URL="<External Database URL>"
+   uv run python -c "import os, psycopg; psycopg.connect(os.environ['DATABASE_URL'], autocommit=True).execute('insert into venues (name, slug, admin_password_hash) values (%s, %s, %s)', ('Riverside Pickleball', 'riverside', ''))"
+   uv run python -m lobby.set_password riverside
+   ```
+
+5. Remove your IP address from the database's settings again.
+
+Good to know:
+
+- The free app sleeps after 15 minutes without requests, and takes about a minute to wake up. During a session, open pages send a request every 5 minutes to keep it awake.
+- The free database expires after 30 days, and is deleted 14 days later. Upgrade it to keep the admin login.
+- Changing `SECRET_KEY` signs out every device.
+- Run only one instance. Sign-in attempts are counted in memory.
 
 ## Structure
 
