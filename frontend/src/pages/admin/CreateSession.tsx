@@ -4,7 +4,11 @@ import { AddPlayerForm } from '../../components/AddPlayerForm';
 import { PlayerChips } from '../../components/PlayerChips';
 import { send } from '../../lib/api';
 import { useLive } from '../../lib/live';
-import { countStartingGames, GAME_SIZE } from '../../lib/queue';
+import {
+  BLOCKED_BY_PAIRS,
+  countStartingGames,
+  GAME_SIZE,
+} from '../../lib/queue';
 
 const MIN_COURTS = 1;
 const MAX_COURTS = 12;
@@ -19,9 +23,7 @@ const describeFirstRound = (
     return `Add at least ${GAME_SIZE} players to start a game.`;
   }
 
-  if (games === 0) {
-    return 'No game can start with these pairs. Add a player or unlock a pair.';
-  }
+  if (games === 0) return BLOCKED_BY_PAIRS;
 
   const playing = games * GAME_SIZE;
   const waiting = playerCount - playing;

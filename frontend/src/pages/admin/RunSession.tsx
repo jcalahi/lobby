@@ -8,7 +8,11 @@ import { QueueList } from '../../components/QueueList';
 import { send } from '../../lib/api';
 import type { Court } from '../../lib/courts';
 import { useLive } from '../../lib/live';
-import { GAME_SIZE, type QueuedPlayer } from '../../lib/queue';
+import {
+  BLOCKED_BY_PAIRS,
+  GAME_SIZE,
+  type QueuedPlayer,
+} from '../../lib/queue';
 
 /**
  * Opens a venue screen in its own window, so the admin can drag it to an external monitor.
@@ -43,9 +47,12 @@ const RunSession = () => {
   const takenNames = standings.map((standing) => standing.name);
   const queue = live.queue.filter((player) => !player.sittingOut);
   const sittingOut = live.queue.filter((player) => player.sittingOut);
+  const hasFreeCourt = courts.length < session.courtCount;
   const canStartGame =
-    courts.length < session.courtCount &&
+    hasFreeCourt &&
     queue.filter((player) => player.inNextGame).length === GAME_SIZE;
+  const isBlockedByPairs =
+    hasFreeCourt && !canStartGame && queue.length >= GAME_SIZE;
 
   const optionsPartner = queue.find(
     (player) => player.id === optionsPlayer?.partnerId,
@@ -274,6 +281,9 @@ const RunSession = () => {
               <p className="rounded-2xl border border-dashed border-field p-4 text-center text-sm text-muted">
                 No games in play right now.
               </p>
+            )}
+            {isBlockedByPairs && (
+              <p className="text-sm text-muted">{BLOCKED_BY_PAIRS}</p>
             )}
             {canStartGame && (
               <button
