@@ -3,6 +3,7 @@ import { Navigate } from 'react-router';
 import { AddPlayerForm } from '../../components/AddPlayerForm';
 import { PlayerChips } from '../../components/PlayerChips';
 import { send } from '../../lib/api';
+import { MAX_COURTS } from '../../lib/courts';
 import { useLive } from '../../lib/live';
 import {
   BLOCKED_BY_PAIRS,
@@ -11,7 +12,6 @@ import {
 } from '../../lib/queue';
 
 const MIN_COURTS = 1;
-const MAX_COURTS = 12;
 const MAX_NAME_LENGTH = 30;
 
 /** e.g. "1 of 2 courts can start · 4 playing, 2 waiting" */

@@ -68,6 +68,13 @@ async def get_live_session(conn: AsyncConnection, slug: str) -> Session | None:
         return await cur.fetchone()
 
 
+async def add_court(conn: AsyncConnection, session_id: int) -> None:
+    await conn.execute(
+        "update sessions set court_count = court_count + 1 where id = %s",
+        (session_id,),
+    )
+
+
 async def end_session(conn: AsyncConnection, session_id: int) -> None:
     await conn.execute(
         "update games set ended_at = now() where session_id = %s and ended_at is null",

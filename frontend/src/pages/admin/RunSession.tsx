@@ -6,7 +6,7 @@ import { EndGameSheet, type Winner } from '../../components/EndGameSheet';
 import { PlayerOptionsSheet } from '../../components/PlayerOptionsSheet';
 import { QueueList } from '../../components/QueueList';
 import { send } from '../../lib/api';
-import type { Court } from '../../lib/courts';
+import { MAX_COURTS, type Court } from '../../lib/courts';
 import { useLive } from '../../lib/live';
 import {
   BLOCKED_BY_PAIRS,
@@ -116,6 +116,10 @@ const RunSession = () => {
 
   const createComeBackHandler = (player: QueuedPlayer) => () => {
     sendChange('POST', `/players/${player.id}/back`);
+  };
+
+  const handleAddCourt = () => {
+    sendChange('POST', '/courts');
   };
 
   const handleStartGames = () => {
@@ -268,12 +272,23 @@ const RunSession = () => {
             aria-labelledby="courts-heading"
             className="flex flex-col gap-3 lg:col-span-2"
           >
-            <h2
-              id="courts-heading"
-              className="text-xs font-bold tracking-wider text-muted uppercase"
-            >
-              Courts
-            </h2>
+            <div className="flex h-11 items-center justify-between">
+              <h2
+                id="courts-heading"
+                className="text-xs font-bold tracking-wider text-muted uppercase"
+              >
+                Courts
+              </h2>
+              {session.courtCount < MAX_COURTS && (
+                <button
+                  type="button"
+                  onClick={handleAddCourt}
+                  className="h-11 cursor-pointer rounded-xl border border-ink bg-surface px-4 text-sm font-semibold"
+                >
+                  Add a court
+                </button>
+              )}
+            </div>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {courts.map(renderCourt)}
             </div>
@@ -299,7 +314,7 @@ const RunSession = () => {
             aria-labelledby="queue-heading"
             className="flex flex-col gap-3"
           >
-            <div className="flex items-baseline justify-between">
+            <div className="flex items-center justify-between lg:h-11">
               <h2
                 id="queue-heading"
                 className="text-xs font-bold tracking-wider text-muted uppercase"
