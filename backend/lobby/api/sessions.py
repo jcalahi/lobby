@@ -9,6 +9,7 @@ from lobby.events import notify_change
 from lobby.store.players import Player, list_queue
 from lobby.store.sessions import (
     Session,
+    add_court,
     create_session,
     end_session,
     get_session,
@@ -40,6 +41,17 @@ async def get_queue(session_id: int) -> list[Player]:
         if await get_session(conn, session_id) is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Session not found.")
         return await list_queue(conn, session_id)
+
+
+@router.post(
+    "/sessions/{session_id}/courts",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_session_admin)],
+)
+async def post_court(session_id: int) -> None:
+    async with pool.connection() as conn:
+        await add_court(conn, session_id)
+        await notify_change(conn)
 
 
 @router.post(
