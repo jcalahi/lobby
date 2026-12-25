@@ -92,7 +92,7 @@ frontend/
 
 ## Roadmap
 
-1. Put Lobby online with HTTPS, and limit wrong password attempts
+1. Put Lobby online with HTTPS
 2. More venues, with routes under the venue's slug (for example `/riverside/admin` and `/riverside`)
 
 ## Contributing

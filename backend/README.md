@@ -31,6 +31,8 @@ You need [uv](https://docs.astral.sh/uv/) and a running PostgreSQL, for example 
 
    Run the second command again to change the password. That also signs out every device.
 
+   After 5 wrong passwords within a minute, sign-in is blocked for that network address for up to a minute.
+
 ## Running it
 
 ```sh

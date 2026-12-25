@@ -15,6 +15,12 @@ from lobby.store.venues import Venue, get_venue, get_venue_by_slug
 SECRET_KEY = os.environ["SECRET_KEY"]
 COOKIE_NAME = "lobby_admin"
 COOKIE_SECONDS = 30 * 24 * 60 * 60
+MAX_ATTEMPTS = 5
+ATTEMPT_SECONDS = 60
+
+# When each network address recently tried to sign in. Cleared by the right password.
+# Counted per address, so someone guessing can't lock out an admin who is elsewhere.
+attempts: dict[str, list[float]] = {}
 
 router = APIRouter()
 
@@ -65,8 +71,23 @@ async def require_session_admin(session_id: int, venue: Admin) -> None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Session not found.")
 
 
+def count_attempt(address: str) -> None:
+    now = time.monotonic()
+    recent = [at for at in attempts.get(address, []) if now - at < ATTEMPT_SECONDS]
+    if len(recent) >= MAX_ATTEMPTS:
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "Too many wrong passwords. Try again in a minute.",
+        )
+    attempts[address] = [*recent, now]
+
+
 @router.post("/admin/login", status_code=status.HTTP_204_NO_CONTENT)
 async def post_login(body: Login, request: Request, response: Response) -> None:
+    # Counted before checking the password, so guesses sent all at once count too.
+    address = request.client.host
+    count_attempt(address)
+
     async with pool.connection() as conn:
         venue = await get_venue_by_slug(conn, body.slug)
 
@@ -76,6 +97,7 @@ async def post_login(body: Login, request: Request, response: Response) -> None:
     ):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Wrong password.")
 
+    attempts.pop(address, None)
     expires_at = int(time.time()) + COOKIE_SECONDS
     response.set_cookie(
         COOKIE_NAME,

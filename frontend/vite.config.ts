@@ -10,6 +10,8 @@ export default defineConfig({
     proxy: {
       '/api': {
         target: 'http://localhost:8080',
+        // Tells the backend each visitor's address, for the sign-in limit.
+        xfwd: true,
         rewrite: (path) => path.replace('/api', ''),
         // When the backend stops, close the live streams too, so pages reconnect.
         configure: (proxy) => {
