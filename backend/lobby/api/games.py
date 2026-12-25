@@ -5,6 +5,7 @@ from psycopg import AsyncConnection
 from pydantic import BaseModel
 
 from lobby.db import pool
+from lobby.events import notify_change
 from lobby.queue import GAME_SIZE, group_into_spots, pick_next_game, split_teams
 from lobby.store.games import Game, create_game, end_game, list_busy_courts
 from lobby.store.players import list_queue, requeue_players
@@ -49,6 +50,7 @@ async def post_games(session_id: int) -> list[Game]:
                 break
             games.append(game)
 
+        await notify_change(conn)
         return games
 
 
@@ -67,4 +69,5 @@ async def post_end_game(session_id: int, game_id: int, body: GameEnd) -> Game | 
             game.team_b_player2_id,
         ]
         await requeue_players(conn, player_ids)
+        await notify_change(conn)
         return await start_game(conn, session_id, game.court_number)

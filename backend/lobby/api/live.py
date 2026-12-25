@@ -1,9 +1,13 @@
+import asyncio
+from collections.abc import AsyncIterator
 from datetime import datetime
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.sse import EventSourceResponse
 from pydantic import BaseModel
 
 from lobby.db import pool
+from lobby.events import streams
 from lobby.queue import group_into_spots, pick_next_game
 from lobby.store.games import list_running_games
 from lobby.store.players import list_queue
@@ -80,3 +84,21 @@ async def get_live(slug: str) -> Live:
         for player in players
     ]
     return Live(session=session, courts=courts, queue=queue, standings=standings)
+
+
+# Depends(get_live) returns the 404 before the stream starts.
+@router.get(
+    "/venues/{slug}/stream",
+    response_class=EventSourceResponse,
+    dependencies=[Depends(get_live)],
+)
+async def stream_live(slug: str) -> AsyncIterator[Live]:
+    changed = asyncio.Event()
+    streams.add(changed)
+    try:
+        while True:
+            changed.clear()
+            yield await get_live(slug)
+            await changed.wait()
+    finally:
+        streams.remove(changed)
