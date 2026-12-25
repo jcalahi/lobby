@@ -1,5 +1,6 @@
-import { useId, useState, type ChangeEvent, type SubmitEvent } from 'react';
+import { useId, useState, type ChangeEvent } from 'react';
 import { Navigate } from 'react-router';
+import { AddPlayerForm } from '../../components/AddPlayerForm';
 import { send } from '../../lib/api';
 import { useLive } from '../../lib/live';
 import { GAME_SIZE } from '../../lib/queue';
@@ -25,7 +26,6 @@ const describeFirstRound = (courts: number, playerCount: number) => {
 const CreateSession = () => {
   const [sessionName, setSessionName] = useState('');
   const [courts, setCourts] = useState(1);
-  const [playerName, setPlayerName] = useState('');
   const [players, setPlayers] = useState<string[]>([]);
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState('');
@@ -36,8 +36,6 @@ const CreateSession = () => {
 
   const live = useLive();
 
-  const newPlayer = playerName.trim();
-  const isDuplicate = players.includes(newPlayer);
   const canCreate =
     sessionName.trim() !== '' && players.length >= GAME_SIZE && !isCreating;
 
@@ -53,15 +51,8 @@ const CreateSession = () => {
     setCourts((count) => count + 1);
   };
 
-  const handlePlayerNameChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setPlayerName(e.target.value);
-  };
-
-  const handleAddPlayer = (e: SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
-
-    setPlayers((current) => [...current, newPlayer]);
-    setPlayerName('');
+  const handleAddPlayer = (name: string) => {
+    setPlayers((current) => [...current, name]);
   };
 
   const createRemovePlayerHandler = (name: string) => () => {
@@ -200,40 +191,11 @@ const CreateSession = () => {
             </label>
             <span className="text-sm text-muted">{players.length} added</span>
           </div>
-          <form onSubmit={handleAddPlayer} className="flex gap-2">
-            <input
-              className="h-12 min-w-0 flex-1 rounded-xl border border-field bg-surface px-3.5 text-base text-ink placeholder:text-muted/60 focus:border-ink focus:outline-none"
-              type="text"
-              value={playerName}
-              placeholder="Add a player name"
-              id={playerNameId}
-              onChange={handlePlayerNameChange}
-            />
-            <button
-              type="submit"
-              aria-label="Add player"
-              disabled={!newPlayer || isDuplicate}
-              className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-ink text-surface disabled:opacity-40 enabled:cursor-pointer"
-            >
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                aria-hidden="true"
-              >
-                <path d="M12 5v14M5 12h14" />
-              </svg>
-            </button>
-          </form>
-          {isDuplicate && (
-            <p role="alert" className="text-sm text-muted">
-              {newPlayer} is already added.
-            </p>
-          )}
+          <AddPlayerForm
+            inputId={playerNameId}
+            takenNames={players}
+            onAdd={handleAddPlayer}
+          />
           {players.length > 0 && (
             <ul className="flex flex-wrap gap-1.5">
               {players.map(renderPlayer)}
