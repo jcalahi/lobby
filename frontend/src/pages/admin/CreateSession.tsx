@@ -12,6 +12,7 @@ import {
 
 const MIN_COURTS = 1;
 const MAX_COURTS = 12;
+const MAX_NAME_LENGTH = 30;
 
 /** e.g. "1 of 2 courts can start · 4 playing, 2 waiting" */
 const describeFirstRound = (
@@ -149,6 +150,7 @@ const CreateSession = () => {
               className="h-12 rounded-xl border border-field bg-surface px-3.5 text-base font-medium text-ink placeholder:text-muted/60 focus:border-ink focus:outline-none"
               type="text"
               value={sessionName}
+              maxLength={MAX_NAME_LENGTH}
               placeholder="Give this session a name"
               id={sessionNameId}
               onChange={handleSessionNameChange}

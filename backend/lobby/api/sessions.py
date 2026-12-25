@@ -17,7 +17,7 @@ router = APIRouter()
 
 
 class SessionCreate(BaseModel):
-    name: str = Field(min_length=1)
+    name: str = Field(min_length=1, max_length=30)
     court_count: int = Field(ge=1)
 
 
