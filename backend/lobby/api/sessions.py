@@ -1,5 +1,7 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
 from lobby.api.auth import Admin, require_session_admin
 from lobby.db import pool
@@ -15,9 +17,13 @@ from lobby.store.sessions import (
 
 router = APIRouter()
 
+SessionName = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=30)
+]
+
 
 class SessionCreate(BaseModel):
-    name: str = Field(min_length=1, max_length=30)
+    name: SessionName
     court_count: int = Field(ge=1)
 
 

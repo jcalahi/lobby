@@ -191,7 +191,7 @@ const RunSession = () => {
       <header className="border-b border-line bg-surface">
         <div className="mx-auto flex w-full max-w-xl items-center justify-between gap-3 px-4 py-3 lg:max-w-5xl">
           <div className="flex min-w-0 flex-col">
-            <h1 className="truncate font-display text-xl font-bold lg:text-2xl">
+            <h1 className="break-words font-display text-xl font-bold lg:text-2xl">
               {session.name}
             </h1>
             <p className="text-sm text-muted">
