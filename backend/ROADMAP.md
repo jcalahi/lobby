@@ -25,7 +25,16 @@ uv run ruff format
 
 The timeout closes open live streams when the server stops or reloads. Without it, the server waits for them forever.
 
-`.env` holds `DATABASE_URL=postgres://localhost:5432/lobby` and is not committed.
+`.env` is not committed. It holds:
+
+- `DATABASE_URL=postgres://localhost:5432/lobby`
+- `SECRET_KEY`, which signs the admin cookie. Create one with `printf "\nSECRET_KEY=$(openssl rand -hex 32)\n" >> .env`.
+
+Set a venue's admin password, using its slug. This also signs out every device:
+
+```sh
+uv run --env-file .env python -m lobby.set_password riverside
+```
 
 ## Folder structure
 
@@ -43,6 +52,7 @@ backend/
     main.py              # creates the FastAPI app; on startup opens the pool and runs migrations
     db.py                # create the connection pool from DATABASE_URL
     migrate.py           # runs migrations/*.sql in order
+    set_password.py      # command that sets a venue's admin password
     queue.py             # rotation engine: plain Python, no database, no HTTP
     store/               # every SQL query lives here, one file per table
       __init__.py
@@ -197,7 +207,7 @@ Issue: [#12](https://github.com/jcalahi/lobby/issues/12)
 
 - Done when: every page shows real data and updates live.
 
-### 9. Admin sign-in
+### ☑ 9. Admin sign-in
 
 Issue: [#10](https://github.com/jcalahi/lobby/issues/10)
 

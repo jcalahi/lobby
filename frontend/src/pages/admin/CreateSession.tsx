@@ -4,7 +4,6 @@ import { AddPlayerForm } from '../../components/AddPlayerForm';
 import { send } from '../../lib/api';
 import { useLive } from '../../lib/live';
 import { GAME_SIZE } from '../../lib/queue';
-import { VENUE_ID } from '../../lib/venue';
 
 const MIN_COURTS = 1;
 const MAX_COURTS = 12;
@@ -97,7 +96,6 @@ const CreateSession = () => {
 
     try {
       const response = await send('POST', '/sessions', {
-        venue_id: VENUE_ID,
         name: sessionName.trim(),
         court_count: courts,
       });

@@ -1,9 +1,10 @@
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from psycopg import AsyncConnection
 from pydantic import BaseModel
 
+from lobby.api.auth import require_session_admin
 from lobby.db import pool
 from lobby.events import notify_change
 from lobby.queue import GAME_SIZE, group_into_spots, pick_next_game, split_teams
@@ -11,7 +12,7 @@ from lobby.store.games import Game, create_game, end_game, list_running_games
 from lobby.store.players import list_queue, requeue_players
 from lobby.store.sessions import lock_session
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(require_session_admin)])
 
 
 class GameEnd(BaseModel):

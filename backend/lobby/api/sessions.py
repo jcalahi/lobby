@@ -1,27 +1,46 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 
+from lobby.api.auth import Admin, require_session_admin
 from lobby.db import pool
 from lobby.events import notify_change
-from lobby.store.sessions import Session, create_session, end_session, lock_session
+from lobby.store.players import Player, list_queue
+from lobby.store.sessions import (
+    Session,
+    create_session,
+    end_session,
+    get_session,
+    lock_session,
+)
 
 router = APIRouter()
 
 
 class SessionCreate(BaseModel):
-    venue_id: int
     name: str = Field(min_length=1)
     court_count: int = Field(ge=1)
 
 
 @router.post("/sessions", status_code=status.HTTP_201_CREATED)
-async def post_session(body: SessionCreate) -> Session:
+async def post_session(body: SessionCreate, venue: Admin) -> Session:
     async with pool.connection() as conn:
         await notify_change(conn)
-        return await create_session(conn, body.venue_id, body.name, body.court_count)
+        return await create_session(conn, venue.id, body.name, body.court_count)
 
 
-@router.post("/sessions/{session_id}/end", status_code=status.HTTP_204_NO_CONTENT)
+@router.get("/sessions/{session_id}/queue")
+async def get_queue(session_id: int) -> list[Player]:
+    async with pool.connection() as conn:
+        if await get_session(conn, session_id) is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Session not found.")
+        return await list_queue(conn, session_id)
+
+
+@router.post(
+    "/sessions/{session_id}/end",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_session_admin)],
+)
 async def post_end_session(session_id: int) -> None:
     async with pool.connection() as conn:
         if await lock_session(conn, session_id) is None:
