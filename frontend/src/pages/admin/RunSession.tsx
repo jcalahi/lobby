@@ -338,7 +338,7 @@ const RunSession = () => {
         <button
           type="button"
           onClick={handleEndSession}
-          className="h-11 cursor-pointer self-center rounded-xl px-4 text-sm font-semibold text-muted"
+          className="h-11 cursor-pointer self-center rounded-xl border border-danger bg-surface px-6 text-sm font-semibold text-danger"
         >
           End session
         </button>
