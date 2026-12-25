@@ -1,8 +1,10 @@
 import { useId, useState } from 'react';
 import { Navigate } from 'react-router';
+import { AddCourtSheet } from '../../components/AddCourtSheet';
 import { AddPlayerForm } from '../../components/AddPlayerForm';
 import { CourtCard } from '../../components/CourtCard';
 import { EndGameSheet, type Winner } from '../../components/EndGameSheet';
+import { EndSessionSheet } from '../../components/EndSessionSheet';
 import { PlayerOptionsSheet } from '../../components/PlayerOptionsSheet';
 import { QueueList } from '../../components/QueueList';
 import { send } from '../../lib/api';
@@ -31,6 +33,12 @@ const RunSession = () => {
 
   // The queued player whose options sheet is open, or null when it's closed.
   const [optionsPlayer, setOptionsPlayer] = useState<QueuedPlayer | null>(null);
+
+  const [isAddingCourt, setIsAddingCourt] = useState(false);
+
+  // The session whose End session sheet is open, or null when it's closed. Keeps the sheet
+  // from carrying over if another session starts in the meantime.
+  const [endingSessionId, setEndingSessionId] = useState<number | null>(null);
 
   const [error, setError] = useState('');
   const addPlayerId = useId();
@@ -118,22 +126,34 @@ const RunSession = () => {
     sendChange('POST', `/players/${player.id}/back`);
   };
 
+  const handleOpenAddCourt = () => {
+    setIsAddingCourt(true);
+  };
+
+  const handleCloseAddCourt = () => {
+    setIsAddingCourt(false);
+  };
+
   const handleAddCourt = () => {
-    const isSure = window.confirm(
-      `Add court ${session.courtCount + 1}? You can't remove a court later.`,
-    );
-    if (isSure) sendChange('POST', '/courts');
+    sendChange('POST', '/courts');
+    setIsAddingCourt(false);
   };
 
   const handleStartGames = () => {
     sendChange('POST', '/games');
   };
 
+  const handleOpenEndSession = () => {
+    setEndingSessionId(session.id);
+  };
+
+  const handleCloseEndSession = () => {
+    setEndingSessionId(null);
+  };
+
   const handleEndSession = () => {
-    const isSure = window.confirm(
-      'End this session? Games in play end without a result.',
-    );
-    if (isSure) sendChange('POST', '/end');
+    sendChange('POST', '/end');
+    setEndingSessionId(null);
   };
 
   const handleOpenQrScreen = () => {
@@ -207,7 +227,7 @@ const RunSession = () => {
               {courts.length * GAME_SIZE} playing · {queue.length} waiting
             </p>
           </div>
-          {/* Opens the venue screens in their own windows. Icons only on small screens. */}
+          {/* Venue screens, then End session. Icons only on small screens. */}
           <div className="flex shrink-0 items-center gap-2">
             <span className="mr-1 hidden text-sm font-semibold text-muted lg:inline">
               Open on a monitor
@@ -216,7 +236,7 @@ const RunSession = () => {
               type="button"
               aria-label="QR screen"
               onClick={handleOpenQrScreen}
-              className="flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-ink bg-surface font-semibold md:px-4"
+              className="flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-ink bg-surface font-semibold lg:px-4"
             >
               <svg
                 width="20"
@@ -233,13 +253,13 @@ const RunSession = () => {
                 <rect x="3" y="14" width="7" height="7" />
                 <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h1M20 14h1" />
               </svg>
-              <span className="hidden md:inline">QR screen</span>
+              <span className="hidden lg:inline">QR screen</span>
             </button>
             <button
               type="button"
               aria-label="Live screen"
               onClick={handleOpenLiveScreen}
-              className="flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2.5 rounded-xl bg-ink font-semibold text-surface md:px-4"
+              className="flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2.5 rounded-xl bg-ink font-semibold text-surface lg:px-4"
             >
               <svg
                 width="20"
@@ -255,7 +275,27 @@ const RunSession = () => {
                 <rect x="2" y="4" width="20" height="13" rx="2" />
                 <path d="M8 21h8M12 17v4" />
               </svg>
-              <span className="hidden md:inline">Live screen</span>
+              <span className="hidden lg:inline">Live screen</span>
+            </button>
+            <button
+              type="button"
+              aria-label="End session"
+              onClick={handleOpenEndSession}
+              className="ml-1 flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2.5 rounded-xl font-semibold text-danger transition-colors hover:bg-danger/10 lg:px-4"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <path d="M12 3v9M18.4 6.6a9 9 0 1 1-12.8 0" />
+              </svg>
+              <span className="hidden lg:inline">End session</span>
             </button>
           </div>
         </div>
@@ -285,7 +325,7 @@ const RunSession = () => {
               {session.courtCount < MAX_COURTS && (
                 <button
                   type="button"
-                  onClick={handleAddCourt}
+                  onClick={handleOpenAddCourt}
                   className="h-11 cursor-pointer rounded-xl border border-ink bg-surface px-4 text-sm font-semibold"
                 >
                   Add a court
@@ -353,13 +393,6 @@ const RunSession = () => {
             )}
           </section>
         </div>
-        <button
-          type="button"
-          onClick={handleEndSession}
-          className="h-11 cursor-pointer self-center rounded-xl border border-danger bg-surface px-6 text-sm font-semibold text-danger"
-        >
-          End session
-        </button>
         {endingCourt && (
           <EndGameSheet
             courtNumber={endingCourt.courtNumber}
@@ -368,6 +401,22 @@ const RunSession = () => {
             onSave={handleSaveResult}
             onEndWithoutResult={handleEndWithoutResult}
             onClose={handleCloseSheet}
+          />
+        )}
+        {isAddingCourt && (
+          <AddCourtSheet
+            sessionName={session.name}
+            courtNumber={session.courtCount + 1}
+            onAddCourt={handleAddCourt}
+            onClose={handleCloseAddCourt}
+          />
+        )}
+        {endingSessionId === session.id && (
+          <EndSessionSheet
+            sessionName={session.name}
+            gamesInPlay={courts.length}
+            onEndSession={handleEndSession}
+            onClose={handleCloseEndSession}
           />
         )}
         {optionsPlayer && (
