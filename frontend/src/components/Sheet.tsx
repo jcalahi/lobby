@@ -1,4 +1,9 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import {
+  useLayoutEffect,
+  useRef,
+  type ReactNode,
+  type SyntheticEvent,
+} from 'react';
 
 type SheetProps = {
   /** Small text above the title. */
@@ -13,14 +18,25 @@ const Sheet = ({ label, title, onClose, children }: SheetProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   // Open as a modal when the sheet is shown: adds the backdrop, traps focus and closes on Esc.
-  useEffect(() => {
-    dialogRef.current?.showModal();
+  // Closing it before it leaves the page returns focus to the button that opened it,
+  // which needs a layout effect: a normal effect cleans up too late.
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    dialog?.showModal();
+
+    return () => dialog?.close();
   }, []);
+
+  // In development, StrictMode closes and reopens the dialog, so its close event arrives
+  // while the dialog is open again. Ignore that one.
+  const handleClose = (e: SyntheticEvent<HTMLDialogElement>) => {
+    if (!e.currentTarget.open) onClose();
+  };
 
   return (
     <dialog
       ref={dialogRef}
-      onClose={onClose}
+      onClose={handleClose}
       aria-labelledby="sheet-heading"
       className="mx-0 mt-auto mb-0 w-full max-w-none rounded-t-3xl bg-surface p-5 pb-7 text-ink backdrop:bg-ink/50 md:m-auto md:max-w-md md:rounded-3xl"
     >
