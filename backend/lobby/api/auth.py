@@ -20,6 +20,9 @@ MAX_ATTEMPTS = 5
 ATTEMPT_SECONDS = 60
 # Render sets this variable on everything it runs.
 ON_RENDER = "RENDER" in os.environ
+# Set for a public demo: every visitor is this venue's admin, without signing in.
+DEMO = "DEMO" in os.environ
+DEMO_SLUG = "riverside"
 
 # When each network address recently tried to sign in. Cleared by the right password.
 # Counted per address, so someone guessing can't lock out an admin who is elsewhere.
@@ -45,6 +48,12 @@ async def require_admin(
     cookie: Annotated[str, Cookie(alias=COOKIE_NAME)] = "",
 ) -> Venue:
     """The venue the admin is signed in to. The cookie is "venue id.expiry.signature"."""
+    if DEMO:
+        async with pool.connection() as conn:
+            venue = await get_venue_by_slug(conn, DEMO_SLUG)
+        assert venue is not None
+        return venue
+
     error = HTTPException(
         status.HTTP_401_UNAUTHORIZED,
         "You're signed out. Refresh the page to sign in again.",

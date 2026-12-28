@@ -23,6 +23,9 @@ services:
       # Trusts Render's proxy when it says a visitor uses HTTPS, so the admin cookie is secure.
       - key: FORWARDED_ALLOW_IPS
         value: '*'
+      # Lets every visitor use the admin pages without a password. Remove it to require sign-in.
+      - key: DEMO
+        value: '1'
 
 databases:
   - name: lobby-db

@@ -2,7 +2,7 @@
 
 Lobby runs open-play sessions for doubles games on shared courts. An admin sets up a session with courts and players, and Lobby keeps a fair queue, tracks who is on which court, and records results. Players and the room can see everything live on their phones and on venue screens.
 
-> **Status:** early development. You can run a whole session, and every page updates live. Only a signed-in admin can change the session. It supports one venue for now. It's online, hosted on Render.
+> **Status:** early development. You can run a whole session, and every page updates live. Only a signed-in admin can change the session, except in the online demo, which is open to everyone. It supports one venue for now. It's hosted on Render.
 
 ## Features
 
@@ -60,7 +60,7 @@ Run these from the `frontend` folder.
 | Path             | Who it's for | What it shows                                      |
 | ---------------- | ------------ | -------------------------------------------------- |
 | `/`              | —            | Redirects to `/admin`.                             |
-| `/admin`         | Admin        | Create a session: name, courts and players. Asks for the password first. |
+| `/admin`         | Admin        | Create a session: name, courts and players. Asks for the password first, except in the demo. |
 | `/admin/session` | Admin        | Run the session: courts, queue and game results.   |
 | `/play`          | Players      | Read-only dashboard: courts, queue and standings.  |
 | `/screen/qr`     | Venue screen | A QR code that opens the player dashboard.         |
