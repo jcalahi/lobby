@@ -33,6 +33,12 @@ You need [uv](https://docs.astral.sh/uv/) and a running PostgreSQL, for example 
 
    After 5 wrong passwords within a minute, sign-in is blocked for that network address for up to a minute. IPv6 addresses in the same /64 count as one.
 
+## Demo mode
+
+Set the `DEMO` environment variable to let every visitor use the admin pages of the `riverside` venue without a password. Any value turns it on, even `0`. Everyone shares the same session and can change or end it, so don't run real sessions in this mode.
+
+`render.yaml` turns it on for the online app. To require sign-in again, remove `DEMO` from that file and from the app's **Environment** settings in the Render dashboard.
+
 ## Running it
 
 ```sh
