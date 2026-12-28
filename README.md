@@ -13,7 +13,7 @@ Lobby runs open-play sessions for doubles games on shared courts. An admin sets 
   - **Player options:** move a player to the front, sit them out, lock or unlock a partner, or mark that they left.
 - **Leaderboard:** standings ranked by win rate, then games played, then name.
 - **Player dashboard:** a read-only view that players open by scanning a QR code.
-- **Venue screens:** full-screen pages that the admin opens in their own windows and drags to an external monitor:
+- **Venue screens:** full-screen pages that the admin opens in their own windows and drags to an external monitor. They also work on phones, where they stack and scroll:
   - **QR screen:** a large QR code that links to the player dashboard.
   - **Live screen:** courts, who's up next and the leaderboard for the whole room.
 
