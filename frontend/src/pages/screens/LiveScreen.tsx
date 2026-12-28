@@ -90,14 +90,17 @@ const LiveCourtCard = ({ court, isCompact }: LiveCourtCardProps) => {
   );
 };
 
-/** Venue monitor: courts, who's up next and the leaderboard, for the whole room. */
+/**
+ * Venue monitor: courts, who's up next and the leaderboard, for the whole room.
+ * On a monitor everything fits without scrolling. On phones it stacks and scrolls.
+ */
 const LiveScreen = () => {
   const live = useLive();
 
   if (!live) {
     return (
-      <main className="flex h-dvh items-center justify-center bg-tv p-10 text-center text-surface">
-        <p className="font-display text-4xl font-bold 2xl:text-6xl">
+      <main className="flex h-dvh items-center justify-center bg-tv p-6 text-center text-surface">
+        <p className="font-display text-2xl font-bold lg:text-4xl 2xl:text-6xl">
           {describeNoSession(live)}
         </p>
         <FullscreenButton />
@@ -151,7 +154,7 @@ const LiveScreen = () => {
   };
 
   return (
-    <main className="flex h-dvh flex-col gap-7 overflow-hidden bg-tv p-10 text-surface 2xl:gap-10 2xl:p-14">
+    <main className="flex min-h-dvh flex-col gap-5 bg-tv p-4 text-surface sm:p-6 lg:h-dvh lg:gap-7 lg:overflow-hidden lg:p-10 2xl:gap-10 2xl:p-14">
       <header className="flex flex-col gap-2">
         <p className="flex items-center gap-2 font-semibold text-tv-muted 2xl:text-2xl">
           <span
@@ -160,15 +163,15 @@ const LiveScreen = () => {
           />
           LIVE
         </p>
-        <h1 className="font-display text-5xl leading-none font-bold tracking-tight 2xl:text-7xl">
+        <h1 className="font-display text-3xl leading-none font-bold tracking-tight break-words lg:text-5xl 2xl:text-7xl">
           {session.name}
         </h1>
       </header>
-      <div className="grid min-h-0 flex-1 grid-cols-4 gap-7 2xl:gap-10">
+      <div className="grid grid-cols-1 gap-5 lg:min-h-0 lg:flex-1 lg:grid-cols-4 lg:gap-7 2xl:gap-10">
         <section
           aria-label="Courts"
-          className={`col-span-3 grid auto-rows-fr 2xl:gap-8 ${
-            isCompact ? 'grid-cols-4 gap-3' : 'grid-cols-3 gap-5'
+          className={`grid grid-cols-1 sm:grid-cols-2 lg:col-span-3 lg:auto-rows-fr 2xl:gap-8 ${
+            isCompact ? 'gap-3 lg:grid-cols-4' : 'gap-5 lg:grid-cols-3'
           }`}
         >
           {courts.map(renderCourt)}

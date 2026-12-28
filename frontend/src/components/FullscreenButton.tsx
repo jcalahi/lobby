@@ -5,7 +5,8 @@ const isFullscreen = () => document.fullscreenElement !== null;
 /**
  * Floating "Full screen" button for the venue screens.
  * Browsers only allow full screen after a click, so the admin clicks this once
- * after dragging the window to the monitor. It hides while in full screen.
+ * after dragging the window to the monitor. It hides while in full screen, and on
+ * phones and small tablets, where it would cover the page.
  */
 const FullscreenButton = () => {
   const [isHidden, setIsHidden] = useState(isFullscreen);
@@ -26,7 +27,7 @@ const FullscreenButton = () => {
     <button
       type="button"
       onClick={handleClick}
-      className="fixed top-4 right-4 flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-line bg-surface px-4 font-semibold text-ink shadow-md"
+      className="fixed top-4 right-4 hidden h-11 cursor-pointer items-center gap-2 rounded-xl border border-line bg-surface px-4 font-semibold text-ink shadow-md lg:flex"
     >
       <svg
         width="18"
