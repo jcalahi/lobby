@@ -7,10 +7,11 @@ import {
 } from 'react';
 import { Outlet } from 'react-router';
 import { send } from '../../lib/api';
-import { VENUE_SLUG } from '../../lib/venue';
+import { useVenueSlug } from '../../lib/venue';
 
 /** Shows the admin pages once this device is signed in, and a password form until then. */
 const RequireSignIn = () => {
+  const venueSlug = useVenueSlug();
   // Undefined while checking.
   const [isSignedIn, setIsSignedIn] = useState<boolean>();
   const [password, setPassword] = useState('');
@@ -20,7 +21,7 @@ const RequireSignIn = () => {
   useEffect(() => {
     const checkSignIn = async () => {
       try {
-        await send('GET', '/admin/me');
+        await send('GET', `/venues/${venueSlug}/admin/me`);
         setIsSignedIn(true);
       } catch {
         setIsSignedIn(false);
@@ -28,7 +29,7 @@ const RequireSignIn = () => {
     };
 
     checkSignIn();
-  }, []);
+  }, [venueSlug]);
 
   const handlePasswordChange = (e: ChangeEvent<HTMLInputElement>) => {
     setPassword(e.target.value);
@@ -39,7 +40,7 @@ const RequireSignIn = () => {
     setError('');
 
     try {
-      await send('POST', '/admin/login', { slug: VENUE_SLUG, password });
+      await send('POST', `/venues/${venueSlug}/admin/login`, { password });
       setIsSignedIn(true);
     } catch (error) {
       setError((error as Error).message);

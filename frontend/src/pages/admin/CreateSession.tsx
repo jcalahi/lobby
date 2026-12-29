@@ -10,6 +10,7 @@ import {
   countStartingGames,
   GAME_SIZE,
 } from '../../lib/queue';
+import { useVenueSlug } from '../../lib/venue';
 
 const MIN_COURTS = 1;
 const MAX_NAME_LENGTH = 30;
@@ -46,6 +47,7 @@ const CreateSession = () => {
   const courtsLabelId = useId();
   const playerNameId = useId();
 
+  const venueSlug = useVenueSlug();
   const live = useLive();
 
   // A pair takes the place of the partner who was added first.
@@ -94,7 +96,7 @@ const CreateSession = () => {
     setError('');
 
     try {
-      const response = await send('POST', '/sessions', {
+      const response = await send('POST', `/venues/${venueSlug}/sessions`, {
         name: sessionName.trim(),
         court_count: courts,
       });
@@ -128,7 +130,9 @@ const CreateSession = () => {
   };
 
   // Also runs after creating a session, once everything is saved.
-  if (live && !isCreating) return <Navigate to="/admin/session" replace />;
+  if (live && !isCreating) {
+    return <Navigate to={`/${venueSlug}/admin/session`} replace />;
+  }
 
   return (
     <main className="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 py-6 md:py-12 lg:max-w-5xl">

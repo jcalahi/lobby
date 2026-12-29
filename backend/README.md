@@ -31,11 +31,13 @@ You need [uv](https://docs.astral.sh/uv/) and a running PostgreSQL, for example 
 
    Run the second command again to change the password. That also signs out every device.
 
-   After 5 wrong passwords within a minute, sign-in is blocked for that network address for up to a minute. IPv6 addresses in the same /64 count as one.
+   To add another venue, repeat both commands with its own name and slug. The slug is the first part of the venue's URLs, so don't use `api`, `assets`, `docs`, `health` or `redoc`.
+
+   After 5 wrong passwords for a venue within a minute, signing in to it is blocked for that network address for up to a minute. IPv6 addresses in the same /64 count as one.
 
 ## Demo mode
 
-Set the `DEMO` environment variable to let every visitor use the admin pages of the `riverside` venue without a password. Any value turns it on, even `0`. Everyone shares the same session and can change or end it, so don't run real sessions in this mode.
+Set the `DEMO` environment variable to let every visitor use the admin pages of the `riverside` venue without a password. Other venues still ask for theirs. Any value turns it on, even `0`. Everyone shares the same session and can change or end it, so don't run real sessions in this mode.
 
 `render.yaml` turns it on for the online app. To require sign-in again, remove `DEMO` from that file and from the app's **Environment** settings in the Render dashboard.
 

@@ -2,7 +2,7 @@
 
 Lobby runs open-play sessions for doubles games on shared courts. An admin sets up a session with courts and players, and Lobby keeps a fair queue, tracks who is on which court, and records results. Players and the room can see everything live on their phones and on venue screens.
 
-> **Status:** early development. You can run a whole session, and every page updates live. Only a signed-in admin can change the session, except in the online demo, which is open to everyone. It supports one venue for now. It's hosted on Render.
+> **Status:** early development. You can run a whole session, and every page updates live. Only a signed-in admin can change the session, except in the online demo, which is open to everyone. Several venues can run sessions at the same time, each under its own URL. It's hosted on Render.
 
 ## Features
 
@@ -32,7 +32,7 @@ Backend: Python with [FastAPI](https://fastapi.tiangolo.com) and PostgreSQL. See
 
 ## Getting started
 
-Set up and start the backend first: see the [backend README](backend/README.md). The frontend expects it on port 8080, with a venue whose slug is `riverside`.
+Set up and start the backend first: see the [backend README](backend/README.md). The frontend expects it on port 8080, with at least one venue.
 
 For the frontend, you need a current LTS release of [Node.js](https://nodejs.org) and npm.
 
@@ -57,14 +57,16 @@ Run these from the `frontend` folder.
 
 ## Routes
 
-| Path             | Who it's for | What it shows                                      |
-| ---------------- | ------------ | -------------------------------------------------- |
-| `/`              | —            | Redirects to `/admin`.                             |
-| `/admin`         | Admin        | Create a session: name, courts and players. Asks for the password first, except in the demo. |
-| `/admin/session` | Admin        | Run the session: courts, queue and game results.   |
-| `/play`          | Players      | Read-only dashboard: courts, queue and standings.  |
-| `/screen/qr`     | Venue screen | A QR code that opens the player dashboard.         |
-| `/screen/live`   | Venue screen | Live courts, who's up next and the leaderboard.    |
+Every page belongs to a venue, named by its slug. For example, Riverside's admin page is `/riverside/admin`.
+
+| Path | Who it's for | What it shows |
+| ---- | ------------ | ------------- |
+| `/` | — | Redirects to `/riverside/admin`. |
+| `/:venueSlug/admin` | Admin | Create a session: name, courts and players. Asks for the venue's password first, except in the demo. |
+| `/:venueSlug/admin/session` | Admin | Run the session: courts, queue and game results. |
+| `/:venueSlug` | Players | Read-only dashboard: courts, queue and standings. |
+| `/:venueSlug/screen/qr` | Venue screen | A QR code that opens the player dashboard. |
+| `/:venueSlug/screen/live` | Venue screen | Live courts, who's up next and the leaderboard. |
 
 ## Project structure
 
@@ -82,7 +84,7 @@ frontend/
     │   ├── live.ts        The running session, updated live from the stream
     │   ├── queue.ts       Queue types and locked pairs
     │   ├── standings.ts   Win rates and leaderboard ranking
-    │   └── venue.ts       The venue this app is for
+    │   └── venue.ts       The venue in the URL
     ├── pages/
     │   ├── admin/         RequireSignIn, CreateSession, RunSession
     │   ├── player/        PlayerDashboard
@@ -90,10 +92,6 @@ frontend/
     ├── App.tsx          Routes
     └── main.tsx         Entry point
 ```
-
-## Roadmap
-
-- More venues, with routes under the venue's slug (for example `/riverside/admin` and `/riverside`)
 
 ## Contributing
 

@@ -33,7 +33,7 @@ class CourtCreate(BaseModel):
     court_number: int = Field(le=MAX_COURTS)
 
 
-@router.post("/sessions", status_code=status.HTTP_201_CREATED)
+@router.post("/venues/{slug}/sessions", status_code=status.HTTP_201_CREATED)
 async def post_session(body: SessionCreate, venue: Admin) -> Session:
     async with pool.connection() as conn:
         await notify_change(conn)

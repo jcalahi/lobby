@@ -15,6 +15,7 @@ import {
   GAME_SIZE,
   type QueuedPlayer,
 } from '../../lib/queue';
+import { useVenueSlug } from '../../lib/venue';
 
 /**
  * Opens a venue screen in its own window, so the admin can drag it to an external monitor.
@@ -26,6 +27,7 @@ const openScreenWindow = (path: string, windowName: string) => {
 };
 
 const RunSession = () => {
+  const venueSlug = useVenueSlug();
   const live = useLive();
 
   // The court whose End game sheet is open, or null when it's closed.
@@ -53,7 +55,7 @@ const RunSession = () => {
   }
 
   // No session is running, or it was just ended.
-  if (live === null) return <Navigate to="/admin" replace />;
+  if (live === null) return <Navigate to={`/${venueSlug}/admin`} replace />;
 
   const { session, courts, standings } = live;
   // Everyone who joined, including players who left.
@@ -165,11 +167,14 @@ const RunSession = () => {
   };
 
   const handleOpenQrScreen = () => {
-    openScreenWindow('/screen/qr', 'lobby-qr-screen');
+    openScreenWindow(`/${venueSlug}/screen/qr`, `lobby-qr-screen-${venueSlug}`);
   };
 
   const handleOpenLiveScreen = () => {
-    openScreenWindow('/screen/live', 'lobby-live-screen');
+    openScreenWindow(
+      `/${venueSlug}/screen/live`,
+      `lobby-live-screen-${venueSlug}`,
+    );
   };
 
   const createEndGameHandler = (court: Court) => () => {
