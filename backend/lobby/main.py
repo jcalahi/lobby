@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from starlette.datastructures import MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from lobby.api import auth, games, live, players, sessions
+from lobby.api import auth, games, live, players, sessions, venues
 from lobby.db import pool
 from lobby.events import listen_for_changes
 from lobby.migrate import migrate
@@ -52,6 +52,7 @@ class RevalidatePages:
 
 
 api = APIRouter(prefix="/api")
+api.include_router(venues.router)
 api.include_router(auth.router)
 api.include_router(sessions.router)
 api.include_router(players.router)
