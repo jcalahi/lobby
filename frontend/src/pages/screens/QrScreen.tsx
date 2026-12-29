@@ -1,13 +1,11 @@
 import { QRCodeSVG } from 'qrcode.react';
 import { FullscreenButton } from '../../components/FullscreenButton';
+import { useVenueSlug } from '../../lib/venue';
 
 type Feature = {
   title: string;
   text: string;
 };
-
-// TODO: use the venue's own URL once venues exist, e.g. /riverside
-const PLAYER_PATH = '/play';
 
 const FEATURES: Feature[] = [
   { title: 'Live courts', text: 'who’s playing now' },
@@ -17,8 +15,9 @@ const FEATURES: Feature[] = [
 
 /** Venue monitor: a big QR code that opens the player dashboard. Stacks on phones. */
 const QrScreen = () => {
-  const playerUrl = `${window.location.origin}${PLAYER_PATH}`;
-  const shortUrl = `${window.location.host}${PLAYER_PATH}`;
+  const venueSlug = useVenueSlug();
+  const playerUrl = `${window.location.origin}/${venueSlug}`;
+  const shortUrl = `${window.location.host}/${venueSlug}`;
 
   const renderFeature = (feature: Feature) => {
     return (

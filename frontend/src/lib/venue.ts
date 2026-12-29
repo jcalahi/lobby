@@ -1,4 +1,6 @@
-// TODO: read the venue from the URL once venues have their own routes, e.g. /riverside
-const VENUE_SLUG = 'riverside';
+import { useParams } from 'react-router';
 
-export { VENUE_SLUG };
+/** The venue in the URL, e.g. "riverside" for /riverside/admin. */
+const useVenueSlug = () => useParams().venueSlug as string;
+
+export { useVenueSlug };

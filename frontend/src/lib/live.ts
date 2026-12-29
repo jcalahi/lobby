@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { Court } from './courts';
 import type { QueuedPlayer } from './queue';
 import type { Standing } from './standings';
-import { VENUE_SLUG } from './venue';
+import { useVenueSlug } from './venue';
 
 type Live = {
   session: { id: number; name: string; courtCount: number };
@@ -29,10 +29,11 @@ const renameKeys = (_key: string, value: unknown) => {
 };
 
 /**
- * The running session, updated live.
+ * The session running at the venue in the URL, updated live.
  * Undefined while connecting, null when no session is running.
  */
 const useLive = () => {
+  const venueSlug = useVenueSlug();
   const [live, setLive] = useState<Live | null>();
   const isRunning = Boolean(live);
 
@@ -52,7 +53,7 @@ const useLive = () => {
     };
 
     const connect = () => {
-      stream = new EventSource(`/api/venues/${VENUE_SLUG}/stream`);
+      stream = new EventSource(`/api/venues/${venueSlug}/stream`);
       stream.onmessage = handleMessage;
       stream.onerror = handleError;
     };
@@ -63,7 +64,7 @@ const useLive = () => {
       stream.close();
       clearTimeout(timer);
     };
-  }, []);
+  }, [venueSlug]);
 
   // The free hosting plan stops the server after 15 minutes without requests,
   // and an open stream doesn't count as one.
@@ -74,12 +75,12 @@ const useLive = () => {
 
     const keepAwake = () => {
       // The next one tries again, so a failed request doesn't matter.
-      fetch(`/api/venues/${VENUE_SLUG}/live`).catch(() => {});
+      fetch(`/api/venues/${venueSlug}/live`).catch(() => {});
     };
     const timer = setInterval(keepAwake, KEEP_AWAKE_MS);
 
     return () => clearInterval(timer);
-  }, [isRunning]);
+  }, [isRunning, venueSlug]);
 
   return live;
 };
