@@ -34,7 +34,12 @@ const RunSession = () => {
   // The queued player whose options sheet is open, or null when it's closed.
   const [optionsPlayer, setOptionsPlayer] = useState<QueuedPlayer | null>(null);
 
-  const [isAddingCourt, setIsAddingCourt] = useState(false);
+  // The court the Add court sheet was opened for, or null when it's closed. The sheet closes
+  // if another device adds that court first, so a tap can't add the one after it.
+  const [addingCourt, setAddingCourt] = useState<{
+    sessionId: number;
+    courtNumber: number;
+  } | null>(null);
 
   // The session whose End session sheet is open, or null when it's closed. Keeps the sheet
   // from carrying over if another session starts in the meantime.
@@ -127,16 +132,19 @@ const RunSession = () => {
   };
 
   const handleOpenAddCourt = () => {
-    setIsAddingCourt(true);
+    setAddingCourt({
+      sessionId: session.id,
+      courtNumber: session.courtCount + 1,
+    });
   };
 
   const handleCloseAddCourt = () => {
-    setIsAddingCourt(false);
+    setAddingCourt(null);
   };
 
   const handleAddCourt = () => {
-    sendChange('POST', '/courts');
-    setIsAddingCourt(false);
+    sendChange('POST', '/courts', { court_number: addingCourt?.courtNumber });
+    setAddingCourt(null);
   };
 
   const handleStartGames = () => {
@@ -403,14 +411,15 @@ const RunSession = () => {
             onClose={handleCloseSheet}
           />
         )}
-        {isAddingCourt && (
-          <AddCourtSheet
-            sessionName={session.name}
-            courtNumber={session.courtCount + 1}
-            onAddCourt={handleAddCourt}
-            onClose={handleCloseAddCourt}
-          />
-        )}
+        {addingCourt?.sessionId === session.id &&
+          addingCourt.courtNumber === session.courtCount + 1 && (
+            <AddCourtSheet
+              sessionName={session.name}
+              courtNumber={addingCourt.courtNumber}
+              onAddCourt={handleAddCourt}
+              onClose={handleCloseAddCourt}
+            />
+          )}
         {endingSessionId === session.id && (
           <EndSessionSheet
             sessionName={session.name}

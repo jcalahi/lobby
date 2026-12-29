@@ -71,14 +71,14 @@ async def get_live_session(conn: AsyncConnection, slug: str) -> Session | None:
         return await cur.fetchone()
 
 
-async def add_court(conn: AsyncConnection, session_id: int) -> None:
-    # Checked here too, because two quick requests can both pass the page's limit.
+async def add_court(conn: AsyncConnection, session_id: int, court_number: int) -> None:
+    # Does nothing if another device already added this court.
     await conn.execute(
         """
         update sessions set court_count = court_count + 1
-        where id = %s and court_count < %s
+        where id = %s and court_count + 1 = %s
         """,
-        (session_id, MAX_COURTS),
+        (session_id, court_number),
     )
 
 

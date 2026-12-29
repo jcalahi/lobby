@@ -8,6 +8,7 @@ from lobby.db import pool
 from lobby.events import notify_change
 from lobby.store.players import Player, list_queue
 from lobby.store.sessions import (
+    MAX_COURTS,
     Session,
     add_court,
     create_session,
@@ -26,6 +27,10 @@ SessionName = Annotated[
 class SessionCreate(BaseModel):
     name: SessionName
     court_count: int = Field(ge=1)
+
+
+class CourtCreate(BaseModel):
+    court_number: int = Field(le=MAX_COURTS)
 
 
 @router.post("/sessions", status_code=status.HTTP_201_CREATED)
@@ -48,9 +53,9 @@ async def get_queue(session_id: int) -> list[Player]:
     status_code=status.HTTP_204_NO_CONTENT,
     dependencies=[Depends(require_session_admin)],
 )
-async def post_court(session_id: int) -> None:
+async def post_court(session_id: int, body: CourtCreate) -> None:
     async with pool.connection() as conn:
-        await add_court(conn, session_id)
+        await add_court(conn, session_id, body.court_number)
         await notify_change(conn)
 
 
