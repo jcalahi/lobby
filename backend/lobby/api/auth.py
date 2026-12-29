@@ -9,9 +9,10 @@ import bcrypt
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
 
+from lobby.api.venues import UrlVenue
 from lobby.db import pool
 from lobby.store.sessions import get_session
-from lobby.store.venues import Venue, get_venue, get_venue_by_slug
+from lobby.store.venues import Venue, get_venue
 
 SECRET_KEY = os.environ["SECRET_KEY"]
 COOKIE_SECONDS = 30 * 24 * 60 * 60
@@ -69,17 +70,6 @@ def check_signed_in(request: Request, venue: Venue) -> None:
         raise error
     if not hmac.compare_digest(sign(venue, expires).encode(), signature.encode()):
         raise error
-
-
-async def find_venue(slug: str) -> Venue:
-    async with pool.connection() as conn:
-        venue = await get_venue_by_slug(conn, slug)
-    if venue is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Venue not found.")
-    return venue
-
-
-UrlVenue = Annotated[Venue, Depends(find_venue)]
 
 
 async def require_admin(request: Request, venue: UrlVenue) -> Venue:

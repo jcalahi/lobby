@@ -57,7 +57,7 @@ Run these from the `frontend` folder.
 
 ## Routes
 
-Every page belongs to a venue, named by its slug. For example, Riverside's admin page is `/riverside/admin`.
+Every page belongs to a venue, named by its slug. For example, Riverside's admin page is `/riverside/admin`. If no venue has that slug, the page says so.
 
 | Path | Who it's for | What it shows |
 | ---- | ------------ | ------------- |
@@ -85,7 +85,7 @@ frontend/
     │   ├── queue.ts       Queue types and locked pairs
     │   ├── standings.ts   Win rates and leaderboard ranking
     │   └── venue.ts       The venue in the URL
-    ├── pages/
+    ├── pages/            RequireVenue, plus:
     │   ├── admin/         RequireSignIn, CreateSession, RunSession
     │   ├── player/        PlayerDashboard
     │   └── screens/       QrScreen, LiveScreen
