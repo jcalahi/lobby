@@ -66,7 +66,8 @@ async def post_games(session_id: int) -> list[Game]:
 )
 async def post_game(session_id: int, court_number: int, body: GameStart) -> Game:
     async with pool.connection() as conn:
-        await lock_session(conn, session_id)
+        if await lock_session(conn, session_id) is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Session not found.")
 
         running_games = await list_running_games(conn, session_id)
         if court_number in [game.court_number for game in running_games]:
