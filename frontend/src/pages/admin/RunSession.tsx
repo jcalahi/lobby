@@ -5,8 +5,10 @@ import { AddPlayerForm } from '../../components/AddPlayerForm';
 import { CourtCard } from '../../components/CourtCard';
 import { EndGameSheet, type Winner } from '../../components/EndGameSheet';
 import { EndSessionSheet } from '../../components/EndSessionSheet';
+import { OpenCourtCard } from '../../components/OpenCourtCard';
 import { PlayerOptionsSheet } from '../../components/PlayerOptionsSheet';
 import { QueueList } from '../../components/QueueList';
+import { StartGameSheet } from '../../components/StartGameSheet';
 import { send } from '../../lib/api';
 import { MAX_COURTS, type Court } from '../../lib/courts';
 import { useLive } from '../../lib/live';
@@ -32,6 +34,9 @@ const RunSession = () => {
 
   // The court whose End game sheet is open, or null when it's closed.
   const [endingCourt, setEndingCourt] = useState<Court | null>(null);
+
+  // The open court whose Start game sheet is open, or null when it's closed.
+  const [startingCourt, setStartingCourt] = useState<number | null>(null);
 
   // The queued player whose options sheet is open, or null when it's closed.
   const [optionsPlayer, setOptionsPlayer] = useState<QueuedPlayer | null>(null);
@@ -149,8 +154,23 @@ const RunSession = () => {
     setAddingCourt(null);
   };
 
-  const handleStartGames = () => {
-    sendChange('POST', '/games');
+  const createStartGameHandler = (courtNumber: number) => () => {
+    setStartingCourt(courtNumber);
+  };
+
+  const handleCloseStartGame = () => {
+    setStartingCourt(null);
+  };
+
+  const handleSitOutNextPlayer = (player: QueuedPlayer) => {
+    sendChange('POST', `/players/${player.id}/sit-out`);
+  };
+
+  const handleStartGame = (players: QueuedPlayer[]) => {
+    sendChange('POST', `/courts/${startingCourt}/games`, {
+      player_ids: players.map((player) => player.id),
+    });
+    setStartingCourt(null);
   };
 
   const handleOpenEndSession = () => {
@@ -193,10 +213,24 @@ const RunSession = () => {
     endGame(null);
   };
 
-  const renderCourt = (court: Court) => {
+  const renderCourt = (_: unknown, index: number) => {
+    const courtNumber = index + 1;
+    const court = courts.find((court) => court.courtNumber === courtNumber);
+
+    if (!court) {
+      return (
+        <OpenCourtCard
+          key={courtNumber}
+          courtNumber={courtNumber}
+          canStart={canStartGame}
+          onStartGame={createStartGameHandler(courtNumber)}
+        />
+      );
+    }
+
     return (
       <CourtCard
-        key={court.courtNumber}
+        key={courtNumber}
         {...court}
         onEndGame={createEndGameHandler(court)}
       />
@@ -346,24 +380,10 @@ const RunSession = () => {
               )}
             </div>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              {courts.map(renderCourt)}
+              {Array.from({ length: session.courtCount }, renderCourt)}
             </div>
-            {courts.length === 0 && (
-              <p className="rounded-2xl border border-dashed border-field p-4 text-center text-sm text-muted">
-                No games in play right now.
-              </p>
-            )}
             {isBlockedByPairs && (
               <p className="text-sm text-muted">{BLOCKED_BY_PAIRS}</p>
-            )}
-            {canStartGame && (
-              <button
-                type="button"
-                onClick={handleStartGames}
-                className="h-14 cursor-pointer rounded-2xl bg-ball font-display text-lg font-bold"
-              >
-                Start next game
-              </button>
             )}
           </section>
           <section
@@ -414,6 +434,15 @@ const RunSession = () => {
             onSave={handleSaveResult}
             onEndWithoutResult={handleEndWithoutResult}
             onClose={handleCloseSheet}
+          />
+        )}
+        {startingCourt && (
+          <StartGameSheet
+            courtNumber={startingCourt}
+            queue={queue}
+            onSitOut={handleSitOutNextPlayer}
+            onStart={handleStartGame}
+            onClose={handleCloseStartGame}
           />
         )}
         {addingCourt?.sessionId === session.id &&
